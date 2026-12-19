@@ -19,6 +19,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final store = WardiStore();
     await store.load(now: today);
+    store.data.onboardingSeen = true;
     await tester.pumpWidget(WardiApp(store: store));
     await tester.pumpAndSettle();
     return store;
@@ -84,4 +85,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.data.salawatTarget, 300);
   });
+
+  testWidgets('first run shows labelled examples then starts from zero', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final store = WardiStore();
+    await store.load(now: today);
+    await tester.pumpWidget(WardiApp(store: store));
+    await tester.pumpAndSettle();
+    expect(find.text('طريقة الاستخدام'), findsOneWidget);
+    expect(find.text('مثال — مش بياناتك'), findsOneWidget);
+    await tester.tap(find.text('تخطي'));
+    await tester.pumpAndSettle();
+    expect(store.data.onboardingSeen, isTrue);
+    expect(store.data.prayers, isEmpty);
+    expect(find.text('فاضل 5 صلوات النهاردة.'), findsOneWidget);
+  });
+
+  testWidgets('challenges tab shows fajr and mosque challenges', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('التحديات'));
+    await tester.pumpAndSettle();
+    expect(find.text('تحدي الفجر ٣٠ يوم'), findsOneWidget);
+    expect(find.text('تحدي الصلاة في الجامع ٣٠ يوم'), findsOneWidget);
+  });
+
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/theme.dart';
 import 'data/store.dart';
 import 'ui/screens/home_screen.dart';
+import 'ui/screens/onboarding_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,9 @@ class WardiApp extends StatelessWidget {
           textDirection: TextDirection.rtl,
           child: child ?? const SizedBox.shrink(),
         ),
-        home: HomeScreen(store: store),
+        home: store.data.onboardingSeen
+            ? HomeScreen(store: store)
+            : OnboardingScreen(store: store),
       ),
     );
   }

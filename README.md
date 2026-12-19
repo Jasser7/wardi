@@ -10,6 +10,9 @@ Everything lives on the device. No account, no backend, no network calls.
 
 ## Screenshots
 
+> Screenshots are illustrative examples with sample data, not a new user's empty first run.
+> الصور توضيحية ببيانات مثال، وليست بيانات مستخدم جديد.
+
 | النهاردة | الختمة | القضاء | إحصائيات |
 | --- | --- | --- | --- |
 | ![النهاردة](source/screenshots/02-tab0.png) | ![الختمة](source/screenshots/03-tab1.png) | ![القضاء](source/screenshots/04-tab2.png) | ![إحصائيات](source/screenshots/05-tab3.png) |
@@ -30,6 +33,9 @@ Everything lives on the device. No account, no backend, no network calls.
   silently leaving the plan behind.
 - **A month at a glance.** A 30-day grid shaded by how many prayers were recorded,
   a seven-day salawat chart, and an on-time rate per prayer.
+- **30-day challenges.** Fajr on time and at least one mosque prayer daily, with streaks, encouragement and 7/14/21/30-day badges.
+- **First-run guide.** Five labelled example pages («مثال — مش بياناتك»), then the real app starts from zero.
+- **Undo and backup.** Undo the last salawat/pages addition; export/import a JSON backup from Settings.
 - **Streaks.** Consecutive complete days (all five prayers recorded) and consecutive
   days that met the salawat target. An unfinished today does not break a streak.
 
@@ -53,4 +59,11 @@ flutter run -d chrome
 
 ## License
 
-MIT — see [source/LICENSE](source/LICENSE).
+MIT — see [LICENSE](LICENSE).
+
+
+## بالعربي
+
+وردي تطبيق عربي لمتابعة الصلوات الخمس والقضاء وورد الصلاة على النبي وخطة ختمة القرآن،
+مع صفحات طريقة استخدام في أول تشغيل وتحديات ٣٠ يوم للفجر والصلاة في الجامع.
+البيانات محفوظة على الجهاز فقط، ويمكن تصدير نسخة احتياطية واستيرادها من الإعدادات.

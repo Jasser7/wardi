@@ -88,4 +88,22 @@ void main() {
     expect(store.data.prayers, isEmpty);
     expect(store.data.firstDay, '2026-12-19');
   });
+
+  test('undo and backup export/import work', () async {
+    final store = WardiStore();
+    await store.load(now: today);
+    await store.addSalawat(25);
+    await store.undoSalawat();
+    expect(store.data.salawatOn(store.todayKey), 0);
+    await store.startPlan(days: 30, pages: 604);
+    await store.addPages(21);
+    await store.undoPages();
+    expect(store.data.pagesRead, 0);
+    await store.toggleOnTime(Prayer.fajr);
+    final backup = store.exportBackup();
+    await store.resetEverything();
+    expect(await store.importBackup(backup), isTrue);
+    expect(store.data.stateOn(store.todayKey, Prayer.fajr), PrayerState.onTime);
+    expect(await store.importBackup('{bad'), isFalse);
+  });
 }

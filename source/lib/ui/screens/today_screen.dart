@@ -33,7 +33,10 @@ class TodayScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(arabicDate(store.today), style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                arabicDate(store.today),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 3),
               Text(
                 recorded == allPrayers.length
@@ -48,16 +51,24 @@ class TodayScreen extends StatelessWidget {
                 children: [
                   Pill(
                     text: streak == 0 ? 'ابدأ سلسلة' : 'سلسلة $streak يوم',
-                    color: streak == 0 ? (dark ? Palette.darkMuted : Palette.muted) : Palette.gold,
+                    color: streak == 0
+                        ? (dark ? Palette.darkMuted : Palette.muted)
+                        : Palette.gold,
                     icon: Icons.local_fire_department_outlined,
                   ),
                   Pill(
                     text: '$recorded/5 صلوات',
-                    color: recorded == allPrayers.length ? Palette.green : Palette.brand,
+                    color: recorded == allPrayers.length
+                        ? Palette.green
+                        : Palette.brand,
                     icon: Icons.mosque_outlined,
                   ),
                   if (salawat >= target)
-                    Pill(text: 'ورد الصلاة على النبي خلص', color: Palette.green, icon: Icons.favorite_outline),
+                    Pill(
+                      text: 'ورد الصلاة على النبي خلص',
+                      color: Palette.green,
+                      icon: Icons.favorite_outline,
+                    ),
                 ],
               ),
             ],
@@ -89,13 +100,19 @@ class TodayScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('$salawat',
-                        style: const TextStyle(
-                            fontFamily: 'PlexArabic',
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: Palette.gold)),
-                    Text('من $target', style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      '$salawat',
+                      style: const TextStyle(
+                        fontFamily: 'PlexArabic',
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: Palette.gold,
+                      ),
+                    ),
+                    Text(
+                      'من $target',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
@@ -105,26 +122,46 @@ class TodayScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      salawat >= target ? 'خلصت وردك النهاردة' : 'فاضل ${target - salawat}',
+                      salawat >= target
+                          ? 'خلصت وردك النهاردة'
+                          : 'فاضل ${target - salawat}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 2),
-                    Text('عدّاد بسيط، مش لازم تسجّل كل مرة لوحدها.',
-                        style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      'عدّاد بسيط، مش لازم تسجّل كل مرة لوحدها.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        for (final amount in const [10, 25, 50, 100])
+                        for (final amount in const [1, 10, 25, 50, 100])
                           _QuickAdd(
                             label: '+$amount',
                             onTap: () => store.addSalawat(amount),
                           ),
                         _QuickAdd(
+                          label: 'تراجع',
+                          muted: true,
+                          onTap: store.canUndoSalawat
+                              ? () => store.undoSalawat()
+                              : null,
+                        ),
+                        _QuickAdd(
+                          label: '−1',
+                          muted: true,
+                          onTap: salawat == 0
+                              ? null
+                              : () => store.addSalawat(-1),
+                        ),
+                        _QuickAdd(
                           label: 'تصفير',
                           muted: true,
-                          onTap: salawat == 0 ? null : () => store.resetSalawat(),
+                          onTap: salawat == 0
+                              ? null
+                              : () => store.resetSalawat(),
                         ),
                       ],
                     ),
@@ -147,7 +184,11 @@ class TodayScreen extends StatelessWidget {
 }
 
 class _PrayerRow extends StatelessWidget {
-  const _PrayerRow({required this.store, required this.prayer, required this.day});
+  const _PrayerRow({
+    required this.store,
+    required this.prayer,
+    required this.day,
+  });
 
   final WardiStore store;
   final Prayer prayer;
@@ -168,22 +209,22 @@ class _PrayerRow extends StatelessWidget {
               color: state == PrayerState.onTime
                   ? Palette.greenSoft
                   : state == PrayerState.madeUp
-                      ? Palette.amberSoft
-                      : (dark ? Palette.darkLine : Palette.background),
+                  ? Palette.amberSoft
+                  : (dark ? Palette.darkLine : Palette.background),
               shape: BoxShape.circle,
             ),
             child: Icon(
               state == PrayerState.onTime
                   ? Icons.check
                   : state == PrayerState.madeUp
-                      ? Icons.replay
-                      : Icons.circle_outlined,
+                  ? Icons.replay
+                  : Icons.circle_outlined,
               size: 16,
               color: state == PrayerState.onTime
                   ? Palette.green
                   : state == PrayerState.madeUp
-                      ? Palette.amber
-                      : (dark ? Palette.darkMuted : Palette.muted),
+                  ? Palette.amber
+                  : (dark ? Palette.darkMuted : Palette.muted),
             ),
           ),
           const SizedBox(width: 10),
@@ -191,9 +232,23 @@ class _PrayerRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(prayer.label, style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  prayer.label,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 Text(prayer.hint, style: Theme.of(context).textTheme.bodySmall),
               ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'صليتها في الجامع',
+            onPressed: () => store.toggleMosque(prayer),
+            icon: Icon(
+              Icons.mosque_outlined,
+              size: 19,
+              color: store.data.inMosque(day, prayer)
+                  ? Palette.brand
+                  : (dark ? Palette.darkMuted : Palette.muted),
             ),
           ),
           StateChip(
@@ -218,7 +273,11 @@ class _PrayerRow extends StatelessWidget {
 }
 
 class _QuickAdd extends StatelessWidget {
-  const _QuickAdd({required this.label, required this.onTap, this.muted = false});
+  const _QuickAdd({
+    required this.label,
+    required this.onTap,
+    this.muted = false,
+  });
 
   final String label;
   final VoidCallback? onTap;
@@ -238,7 +297,9 @@ class _QuickAdd extends StatelessWidget {
         decoration: BoxDecoration(
           color: muted
               ? (dark ? Palette.darkSurface : Palette.surface)
-              : (dark ? Palette.gold.withValues(alpha: 0.16) : Palette.goldSoft),
+              : (dark
+                    ? Palette.gold.withValues(alpha: 0.16)
+                    : Palette.goldSoft),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: dark ? Palette.darkLine : Palette.line),
         ),
@@ -275,15 +336,23 @@ class _KhatmaToday extends StatelessWidget {
                 status.done
                     ? 'خلصت الختمة، تقبّل الله.'
                     : status.started
-                        ? 'ورد النهاردة ${status.portionLeftToday} صفحة'
-                        : 'الخطة بتبدأ ${shortDate(parseDayKey(store.data.planStartDay!))}',
+                    ? 'ورد النهاردة ${status.portionLeftToday} صفحة'
+                    : 'الخطة بتبدأ ${shortDate(parseDayKey(store.data.planStartDay!))}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
             if (status.behind)
-              Pill(text: 'متأخر ${status.behindBy} صفحة', color: Palette.amber, icon: Icons.schedule)
-            else if (status.pagesRead > 0 && !status.done)
-              Pill(text: 'متقدم ${-status.behindBy} صفحة', color: Palette.green, icon: Icons.trending_up),
+              Pill(
+                text: 'متأخر ${status.behindBy} صفحة',
+                color: Palette.amber,
+                icon: Icons.schedule,
+              )
+            else if (!status.done)
+              Pill(
+                text: 'على الخطة',
+                color: Palette.green,
+                icon: Icons.check_circle_outline,
+              ),
           ],
         ),
         const SizedBox(height: 8),
@@ -309,17 +378,31 @@ class _KhatmaToday extends StatelessWidget {
                 onPressed: status.portionLeftToday == 0
                     ? null
                     : () => store.addPages(status.portionLeftToday),
-                child: Text(status.portionLeftToday == 0 ? 'خلصت ورد النهاردة' : 'خلصت ورد النهاردة (${status.portionLeftToday})'),
+                child: Text(
+                  status.portionLeftToday == 0
+                      ? 'خلصت ورد النهاردة'
+                      : 'خلصت ورد النهاردة (${status.portionLeftToday})',
+                ),
               ),
             ),
             const SizedBox(width: 8),
             OutlinedButton(
               onPressed: () async {
-                final pages = await showPagesDialog(context, title: 'زوّد صفحات');
+                final pages = await showPagesDialog(
+                  context,
+                  title: 'زوّد صفحات',
+                );
                 if (pages != null) await store.addPages(pages);
               },
               child: const Text('+ صفحات'),
             ),
+            if (store.canUndoPages) ...[
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: () => store.undoPages(),
+                child: const Text('تراجع'),
+              ),
+            ],
           ],
         ),
       ],
@@ -339,13 +422,17 @@ class _NoPlan extends StatelessWidget {
       children: [
         Text('مفيش ختمة شغالة', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 2),
-        Text('حدّد كام يوم عايز تختم فيهم، والتطبيق يقسّملك الصفحات ويظبطلك الورد كل يوم.',
-            style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          'حدّد كام يوم عايز تختم فيهم، والتطبيق يقسّملك الصفحات ويظبطلك الورد كل يوم.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         const SizedBox(height: 12),
         FilledButton(
           onPressed: () async {
             final plan = await showPlanDialog(context);
-            if (plan != null) await store.startPlan(days: plan.days, pages: plan.pages);
+            if (plan != null) {
+              await store.startPlan(days: plan.days, pages: plan.pages);
+            }
           },
           child: const Text('ابدأ ختمة'),
         ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/store.dart';
+import 'challenges_screen.dart';
 import 'qada_screen.dart';
 import 'quran_screen.dart';
 import 'settings_screen.dart';
@@ -19,7 +20,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
-  static const _titles = ['وردي', 'الختمة', 'القضاء', 'إحصائيات'];
+  static const _titles = ['وردي', 'الختمة', 'التحديات', 'القضاء', 'إحصائيات'];
 
   @override
   Widget build(BuildContext context) {
@@ -29,17 +30,27 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) {
         return Scaffold(
           appBar: AppBar(
-            title: Text(_titles[_index], style: Theme.of(context).textTheme.titleLarge),
+            title: Text(
+              _titles[_index],
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             actions: [
               IconButton(
                 tooltip: store.dark ? 'نهاري' : 'ليلي',
                 onPressed: store.toggleDark,
-                icon: Icon(store.dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 21),
+                icon: Icon(
+                  store.dark
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                  size: 21,
+                ),
               ),
               IconButton(
                 tooltip: 'الإعدادات',
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => SettingsScreen(store: store)),
+                  MaterialPageRoute<void>(
+                    builder: (_) => SettingsScreen(store: store),
+                  ),
                 ),
                 icon: const Icon(Icons.settings_outlined, size: 21),
               ),
@@ -48,25 +59,59 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           body: SafeArea(
             top: false,
-            child: IndexedStack(
-              index: _index,
-              children: [
-                TodayScreen(store: store),
-                QuranScreen(store: store),
-                QadaScreen(store: store),
-                StatsScreen(store: store),
-              ],
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: IndexedStack(
+                  index: _index,
+                  children: [
+                    TodayScreen(store: store),
+                    QuranScreen(store: store),
+                    ChallengesScreen(store: store),
+                    QadaScreen(store: store),
+                    StatsScreen(store: store),
+                  ],
+                ),
+              ),
             ),
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: (value) => setState(() => _index = value),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'النهاردة'),
-              NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'الختمة'),
-              NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'القضاء'),
-              NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'إحصائيات'),
-            ],
+          bottomNavigationBar: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: (value) =>
+                    setState(() => _index = value),
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.today_outlined),
+                    selectedIcon: Icon(Icons.today),
+                    label: 'النهاردة',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.menu_book_outlined),
+                    selectedIcon: Icon(Icons.menu_book),
+                    label: 'الختمة',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.local_fire_department_outlined),
+                    selectedIcon: Icon(Icons.local_fire_department_outlined),
+                    label: 'التحديات',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.history_outlined),
+                    selectedIcon: Icon(Icons.history),
+                    label: 'القضاء',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.insights_outlined),
+                    selectedIcon: Icon(Icons.insights),
+                    label: 'إحصائيات',
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },

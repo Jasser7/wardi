@@ -147,8 +147,8 @@ void main() {
       final status = khatmaStatus(data, today);
       expect(status.behind, isTrue);
       expect(status.behindBy, status.expected);
-      // 604 pages over 30 days, 11 days in, nothing read yet.
-      expect(status.expected, (604 * 11 / 30).ceil());
+      // 604 pages over 30 days, 10 full days due before today, nothing read yet.
+      expect(status.expected, (604 * 10 / 30).ceil());
       expect(status.portionLeftToday, greaterThan(status.perDay));
     });
 
@@ -204,7 +204,35 @@ void main() {
       data.setState(dayKey(today), Prayer.fajr, PrayerState.onTime);
       data.setState(dayKey(today.subtract(const Duration(days: 1))), Prayer.fajr, PrayerState.madeUp);
       expect(onTimeRate(data, today, Prayer.fajr, days: 2), 0.5);
-      expect(onTimeRate(data, today, Prayer.fajr, days: 30), closeTo(1 / 30, 0.0001));
+      expect(onTimeRate(data, today, Prayer.fajr, days: 30), 0.5); // only 2 days since first use are counted
+    });
+  });
+
+  group('challenges', () {
+    test('fajr and mosque progress, streak and badge', () {
+      final data = WardiData(firstDay: dayKey(today.subtract(const Duration(days: 6))));
+      data.challengeStarts['fajr'] = dayKey(today.subtract(const Duration(days: 6)));
+      data.challengeStarts['mosque'] = dayKey(today.subtract(const Duration(days: 6)));
+      for (var i = 0; i < 7; i++) {
+        final day = dayKey(today.subtract(Duration(days: i)));
+        data.setState(day, Prayer.fajr, PrayerState.onTime);
+        data.toggleMosque(day, Prayer.dhuhr);
+      }
+      final fajr = challengeStatus(data, ChallengeKind.fajr, today);
+      final mosque = challengeStatus(data, ChallengeKind.mosque, today);
+      expect(fajr.successDays, 7);
+      expect(fajr.streak, 7);
+      expect(fajr.badge, 7);
+      expect(mosque.successDays, 7);
+      expect(mosque.doneToday, isTrue);
+    });
+
+    test('khatma is on plan on day one', () {
+      final data = dataWith();
+      data.startPlan(startDay: dayKey(today), days: 30, pages: 604);
+      final status = khatmaStatus(data, today);
+      expect(status.behindBy, 0);
+      expect(status.behind, isFalse);
     });
   });
 

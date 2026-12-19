@@ -37,7 +37,12 @@ class SectionLabel extends StatelessWidget {
 }
 
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.color});
+  const Panel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+    this.color,
+  });
 
   final Widget child;
   final EdgeInsets padding;
@@ -82,12 +87,15 @@ class StatTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(value,
-                    style: TextStyle(
-                        fontFamily: 'PlexArabic',
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: color)),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontFamily: 'PlexArabic',
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
                 if (icon != null) ...[
                   const SizedBox(width: 4),
                   Icon(icon, size: 14, color: color),
@@ -105,7 +113,13 @@ class StatTile extends StatelessWidget {
 
 /// A small rounded label, used for streaks and status.
 class Pill extends StatelessWidget {
-  const Pill({super.key, required this.text, required this.color, this.background, this.icon});
+  const Pill({
+    super.key,
+    required this.text,
+    required this.color,
+    this.background,
+    this.icon,
+  });
 
   final String text;
   final Color color;
@@ -127,12 +141,15 @@ class Pill extends StatelessWidget {
             Icon(icon, size: 13, color: color),
             const SizedBox(width: 4),
           ],
-          Text(text,
-              style: TextStyle(
-                  fontFamily: 'PlexArabic',
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: color)),
+          Text(
+            text,
+            style: TextStyle(
+              fontFamily: 'PlexArabic',
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
         ],
       ),
     );
@@ -170,9 +187,15 @@ class StateChip extends StatelessWidget {
           duration: const Duration(milliseconds: 140),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? color : (dark ? Palette.darkSurface : Palette.surface),
+            color: selected
+                ? color
+                : (dark ? Palette.darkSurface : Palette.surface),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? color : (dark ? Palette.darkLine : Palette.line)),
+            border: Border.all(
+              color: selected
+                  ? color
+                  : (dark ? Palette.darkLine : Palette.line),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -187,7 +210,9 @@ class StateChip extends StatelessWidget {
                   fontFamily: 'PlexArabic',
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : (dark ? Palette.darkMuted : Palette.muted),
+                  color: selected
+                      ? Colors.white
+                      : (dark ? Palette.darkMuted : Palette.muted),
                 ),
               ),
             ],
@@ -242,7 +267,12 @@ class ProgressRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.value, required this.color, required this.track, required this.stroke});
+  _RingPainter({
+    required this.value,
+    required this.color,
+    required this.track,
+    required this.stroke,
+  });
 
   final double value;
   final Color color;
@@ -251,7 +281,12 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(stroke / 2, stroke / 2, size.width - stroke, size.height - stroke);
+    final rect = Rect.fromLTWH(
+      stroke / 2,
+      stroke / 2,
+      size.width - stroke,
+      size.height - stroke,
+    );
     final base = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
@@ -270,7 +305,10 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.value != value || old.color != color || old.track != track || old.stroke != stroke;
+      old.value != value ||
+      old.color != color ||
+      old.track != track ||
+      old.stroke != stroke;
 }
 
 /// A row of thin bars, one per value, for a short history.
@@ -278,6 +316,7 @@ class BarStrip extends StatelessWidget {
   const BarStrip({
     super.key,
     required this.values,
+    this.inactive = const {},
     required this.labels,
     required this.color,
     this.height = 64,
@@ -285,6 +324,7 @@ class BarStrip extends StatelessWidget {
   });
 
   final List<int> values;
+  final Set<int> inactive;
   final List<String> labels;
   final Color color;
   final double height;
@@ -313,10 +353,14 @@ class BarStrip extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.bottomCenter,
                       child: FractionallySizedBox(
-                        heightFactor: (values[index] / safePeak).clamp(0.02, 1).toDouble(),
+                        heightFactor: (values[index] / safePeak)
+                            .clamp(0.02, 1)
+                            .toDouble(),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: values[index] == 0
+                            color: inactive.contains(index)
+                                ? Colors.transparent
+                                : values[index] == 0
                                 ? (dark ? Palette.darkLine : Palette.line)
                                 : color,
                             borderRadius: BorderRadius.circular(4),
@@ -326,12 +370,15 @@ class BarStrip extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  Text(labels[index],
-                      maxLines: 1,
-                      style: TextStyle(
-                          fontFamily: 'PlexArabic',
-                          fontSize: 9.5,
-                          color: dark ? Palette.darkMuted : Palette.muted)),
+                  Text(
+                    labels[index],
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: 'PlexArabic',
+                      fontSize: 9.5,
+                      color: dark ? Palette.darkMuted : Palette.muted,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -358,16 +405,36 @@ class HeatGrid extends StatelessWidget {
       children: [
         for (final day in days)
           Tooltip(
-            message: '${day.day} — ${day.prayers}/5 صلوات',
+            message: day.beforeFirstUse
+                ? '${day.day} — قبل أول استخدام'
+                : '${day.day} — ${day.prayers}/5 صلوات',
             child: Container(
-              width: (MediaQuery.sizeOf(context).width - 32 - 28 - (columns - 1) * 5) / columns,
-              height: (MediaQuery.sizeOf(context).width - 32 - 28 - (columns - 1) * 5) / columns,
+              width:
+                  (MediaQuery.sizeOf(context).width -
+                      32 -
+                      28 -
+                      (columns - 1) * 5) /
+                  columns,
+              height:
+                  (MediaQuery.sizeOf(context).width -
+                      32 -
+                      28 -
+                      (columns - 1) * 5) /
+                  columns,
               decoration: BoxDecoration(
-                color: day.prayers == 0
+                color: day.beforeFirstUse
+                    ? Colors.transparent
+                    : day.prayers == 0
                     ? empty
-                    : Palette.brand.withValues(alpha: 0.16 + 0.84 * (day.prayers / 5)),
+                    : Palette.brand.withValues(
+                        alpha: 0.16 + 0.84 * (day.prayers / 5),
+                      ),
                 borderRadius: BorderRadius.circular(5),
-                border: day.complete ? Border.all(color: Palette.brand, width: 1.4) : null,
+                border: day.beforeFirstUse
+                    ? Border.all(color: empty)
+                    : day.complete
+                    ? Border.all(color: Palette.brand, width: 1.4)
+                    : null,
               ),
             ),
           ),
@@ -377,7 +444,12 @@ class HeatGrid extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, required this.body});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
 
   final IconData icon;
   final String title;
@@ -399,14 +471,25 @@ class EmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: dark ? Palette.darkSurface : Palette.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: dark ? Palette.darkLine : Palette.line),
+                border: Border.all(
+                  color: dark ? Palette.darkLine : Palette.line,
+                ),
               ),
               child: Icon(icon, size: 26, color: muted),
             ),
             const SizedBox(height: 14),
-            Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 5),
-            Text(body, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: muted)),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: muted),
+            ),
           ],
         ),
       ),

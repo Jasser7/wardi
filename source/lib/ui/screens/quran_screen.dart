@@ -35,7 +35,9 @@ class QuranScreen extends StatelessWidget {
             child: FilledButton(
               onPressed: () async {
                 final plan = await showPlanDialog(context);
-                if (plan != null) await store.startPlan(days: plan.days, pages: plan.pages);
+                if (plan != null) {
+                  await store.startPlan(days: plan.days, pages: plan.pages);
+                }
               },
               child: const Text('ابدأ ختمة'),
             ),
@@ -67,13 +69,19 @@ class QuranScreen extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('${status.percent}%',
-                            style: const TextStyle(
-                                fontFamily: 'PlexArabic',
-                                fontSize: 19,
-                                fontWeight: FontWeight.w700,
-                                color: Palette.brand)),
-                        Text('خلصت', style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          '${status.percent}%',
+                          style: const TextStyle(
+                            fontFamily: 'PlexArabic',
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: Palette.brand,
+                          ),
+                        ),
+                        Text(
+                          'خلصت',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
@@ -82,22 +90,38 @@ class QuranScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(status.done ? 'الختمة خلصت' : 'ورد النهاردة ${status.portionLeftToday} صفحة',
-                            style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          status.done
+                              ? 'الختمة خلصت'
+                              : 'ورد النهاردة ${status.portionLeftToday} صفحة',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 3),
-                        Text('${status.pagesRead} من ${status.totalPages} صفحة',
-                            style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          '${status.pagesRead} من ${status.totalPages} صفحة',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 6,
                           runSpacing: 6,
                           children: [
                             Pill(
-                              text: status.behind ? 'متأخر ${status.behindBy}' : 'متقدم ${-status.behindBy}',
-                              color: status.behind ? Palette.amber : Palette.green,
-                              icon: status.behind ? Icons.schedule : Icons.trending_up,
+                              text: status.behind
+                                  ? 'متأخر ${status.behindBy}'
+                                  : 'على الخطة',
+                              color: status.behind
+                                  ? Palette.amber
+                                  : Palette.green,
+                              icon: status.behind
+                                  ? Icons.schedule
+                                  : Icons.check_circle_outline,
                             ),
-                            Pill(text: '${status.daysLeft} يوم فاضل', color: Palette.brand, icon: Icons.event_outlined),
+                            Pill(
+                              text: '${status.daysLeft} يوم فاضل',
+                              color: Palette.brand,
+                              icon: Icons.event_outlined,
+                            ),
                           ],
                         ),
                       ],
@@ -131,19 +155,31 @@ class QuranScreen extends StatelessWidget {
                       onPressed: status.portionLeftToday == 0
                           ? null
                           : () => store.addPages(status.portionLeftToday),
-                      child: Text(status.portionLeftToday == 0
-                          ? 'ورد النهاردة خلص'
-                          : 'خلصت ورد النهاردة (${status.portionLeftToday})'),
+                      child: Text(
+                        status.portionLeftToday == 0
+                            ? 'ورد النهاردة خلص'
+                            : 'خلصت ورد النهاردة (${status.portionLeftToday})',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   OutlinedButton(
                     onPressed: () async {
-                      final pages = await showPagesDialog(context, title: 'زوّد صفحات');
+                      final pages = await showPagesDialog(
+                        context,
+                        title: 'زوّد صفحات',
+                      );
                       if (pages != null) await store.addPages(pages);
                     },
                     child: const Text('+ صفحات'),
                   ),
+                  if (store.canUndoPages) ...[
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () => store.undoPages(),
+                      child: const Text('تراجع'),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 10),
@@ -170,7 +206,10 @@ class QuranScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Line(label: 'البداية', value: arabicDate(parseDayKey(data.planStartDay!))),
+              _Line(
+                label: 'البداية',
+                value: arabicDate(parseDayKey(data.planStartDay!)),
+              ),
               _Line(label: 'المدة', value: '${status.totalDays} يوم'),
               _Line(label: 'الصفحات', value: '${status.totalPages} صفحة'),
               _Line(label: 'الورد اليومي', value: '${status.perDay} صفحة'),
@@ -186,7 +225,10 @@ class QuranScreen extends StatelessWidget {
                           initialPages: data.planPages,
                         );
                         if (plan != null) {
-                          await store.startPlan(days: plan.days, pages: plan.pages);
+                          await store.startPlan(
+                            days: plan.days,
+                            pages: plan.pages,
+                          );
                         }
                       },
                       child: const Text('خطة جديدة'),
@@ -227,15 +269,20 @@ class QuranScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(arabicDate(parseDayKey(recent[index].day)),
-                              style: Theme.of(context).textTheme.bodyMedium),
+                          child: Text(
+                            arabicDate(parseDayKey(recent[index].day)),
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ),
-                        Text('${recent[index].pages} صفحة',
-                            style: const TextStyle(
-                                fontFamily: 'PlexArabic',
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                                color: Palette.brand)),
+                        Text(
+                          '${recent[index].pages} صفحة',
+                          style: const TextStyle(
+                            fontFamily: 'PlexArabic',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                            color: Palette.brand,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -261,7 +308,9 @@ class _Line extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+          Expanded(
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+          ),
           Text(value, style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),

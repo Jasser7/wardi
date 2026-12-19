@@ -11,21 +11,21 @@ extension PrayerInfo on Prayer {
   String get key => name;
 
   String get label => switch (this) {
-        Prayer.fajr => 'الفجر',
-        Prayer.dhuhr => 'الظهر',
-        Prayer.asr => 'العصر',
-        Prayer.maghrib => 'المغرب',
-        Prayer.isha => 'العشاء',
-      };
+    Prayer.fajr => 'الفجر',
+    Prayer.dhuhr => 'الظهر',
+    Prayer.asr => 'العصر',
+    Prayer.maghrib => 'المغرب',
+    Prayer.isha => 'العشاء',
+  };
 
   /// A short hint of when the prayer falls, so the list reads naturally.
   String get hint => switch (this) {
-        Prayer.fajr => 'قبل الشروق',
-        Prayer.dhuhr => 'بعد الظهر',
-        Prayer.asr => 'بعد العصر',
-        Prayer.maghrib => 'بعد المغرب',
-        Prayer.isha => 'بالليل',
-      };
+    Prayer.fajr => 'قبل الشروق',
+    Prayer.dhuhr => 'بعد الظهر',
+    Prayer.asr => 'بعد العصر',
+    Prayer.maghrib => 'بعد المغرب',
+    Prayer.isha => 'بالليل',
+  };
 }
 
 const allPrayers = Prayer.values;
@@ -48,9 +48,9 @@ enum PrayerState {
   String get key => name;
 
   String get label => switch (this) {
-        PrayerState.onTime => 'في وقتها',
-        PrayerState.madeUp => 'قضاء',
-      };
+    PrayerState.onTime => 'في وقتها',
+    PrayerState.madeUp => 'قضاء',
+  };
 
   static PrayerState? fromKey(String? key) {
     for (final state in PrayerState.values) {
@@ -73,9 +73,14 @@ class WardiData {
     this.salawatTarget = 200,
     this.dark = false,
     this.firstDay,
-  })  : prayers = prayers ?? <String, Map<String, String>>{},
-        salawat = salawat ?? <String, int>{},
-        pagesByDay = pagesByDay ?? <String, int>{};
+    this.onboardingSeen = false,
+    Map<String, List<String>>? mosquePrayers,
+    Map<String, String>? challengeStarts,
+  }) : prayers = prayers ?? <String, Map<String, String>>{},
+       salawat = salawat ?? <String, int>{},
+       pagesByDay = pagesByDay ?? <String, int>{},
+       mosquePrayers = mosquePrayers ?? <String, List<String>>{},
+       challengeStarts = challengeStarts ?? <String, String>{};
 
   /// day key -> prayer key -> [PrayerState.key]. A prayer with no entry was
   /// never recorded that day.
@@ -96,13 +101,34 @@ class WardiData {
 
   /// The first day the app was used, used as the floor for the qada list.
   String? firstDay;
+  bool onboardingSeen;
+  final Map<String, List<String>> mosquePrayers;
+  final Map<String, String> challengeStarts;
+
+  bool inMosque(String day, Prayer prayer) =>
+      mosquePrayers[day]?.contains(prayer.key) ?? false;
+  bool anyMosque(String day) => (mosquePrayers[day] ?? const []).isNotEmpty;
+  void toggleMosque(String day, Prayer prayer) {
+    final list = mosquePrayers.putIfAbsent(day, () => <String>[]);
+    if (list.contains(prayer.key)) {
+      list.remove(prayer.key);
+      if (list.isEmpty) mosquePrayers.remove(day);
+    } else {
+      list.add(prayer.key);
+      if (stateOn(day, prayer) == null) {
+        setState(day, prayer, PrayerState.onTime);
+      }
+      _touch(day);
+    }
+  }
 
   PrayerState? stateOn(String day, Prayer prayer) =>
       PrayerState.fromKey(prayers[day]?[prayer.key]);
 
   bool get hasPlan => planStartDay != null && planPages > 0;
 
-  int get pagesRead => pagesByDay.values.fold(0, (total, pages) => total + pages);
+  int get pagesRead =>
+      pagesByDay.values.fold(0, (total, pages) => total + pages);
 
   int pagesOn(String day) => pagesByDay[day] ?? 0;
 
@@ -145,7 +171,11 @@ class WardiData {
     if (first == null || day.compareTo(first) < 0) firstDay = day;
   }
 
-  void startPlan({required String startDay, required int days, required int pages}) {
+  void startPlan({
+    required String startDay,
+    required int days,
+    required int pages,
+  }) {
     planStartDay = startDay;
     planDays = days;
     planPages = pages;
@@ -165,20 +195,25 @@ class WardiData {
     planPages = 604;
     salawatTarget = 200;
     firstDay = null;
+    mosquePrayers.clear();
+    challengeStarts.clear();
   }
 
   Map<String, dynamic> toJson() => {
-        'version': 1,
-        'prayers': prayers,
-        'salawat': salawat,
-        'pagesByDay': pagesByDay,
-        'planStartDay': planStartDay,
-        'planDays': planDays,
-        'planPages': planPages,
-        'salawatTarget': salawatTarget,
-        'dark': dark,
-        'firstDay': firstDay,
-      };
+    'version': 1,
+    'prayers': prayers,
+    'salawat': salawat,
+    'pagesByDay': pagesByDay,
+    'planStartDay': planStartDay,
+    'planDays': planDays,
+    'planPages': planPages,
+    'salawatTarget': salawatTarget,
+    'dark': dark,
+    'firstDay': firstDay,
+    'onboardingSeen': onboardingSeen,
+    'mosquePrayers': mosquePrayers,
+    'challengeStarts': challengeStarts,
+  };
 
   static WardiData fromJson(Map<String, dynamic> json) {
     final prayers = <String, Map<String, String>>{};
@@ -188,7 +223,9 @@ class WardiData {
         if (value is Map) {
           final entry = <String, String>{};
           value.forEach((prayer, state) {
-            if (prayer is String && state is String && prayerFromKey(prayer) != null) {
+            if (prayer is String &&
+                state is String &&
+                prayerFromKey(prayer) != null) {
               if (PrayerState.fromKey(state) != null) entry[prayer] = state;
             }
           });
@@ -206,7 +243,38 @@ class WardiData {
       salawatTarget: (json['salawatTarget'] as num?)?.toInt() ?? 200,
       dark: json['dark'] as bool? ?? false,
       firstDay: json['firstDay'] as String?,
+      onboardingSeen:
+          json['onboardingSeen'] as bool? ??
+          (json['firstDay'] != null || prayers.isNotEmpty),
+      mosquePrayers: _stringListMap(json['mosquePrayers']),
+      challengeStarts: _stringMap(json['challengeStarts']),
     );
+  }
+
+  static Map<String, List<String>> _stringListMap(Object? raw) {
+    final result = <String, List<String>>{};
+    if (raw is Map) {
+      raw.forEach((key, value) {
+        if (key is String && value is List) {
+          final list = value
+              .whereType<String>()
+              .where((e) => prayerFromKey(e) != null)
+              .toList();
+          if (list.isNotEmpty) result[key] = list;
+        }
+      });
+    }
+    return result;
+  }
+
+  static Map<String, String> _stringMap(Object? raw) {
+    final result = <String, String>{};
+    if (raw is Map) {
+      raw.forEach((key, value) {
+        if (key is String && value is String) result[key] = value;
+      });
+    }
+    return result;
   }
 
   static Map<String, int> _intMap(Object? raw) {

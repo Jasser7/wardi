@@ -18,7 +18,8 @@ int recordedCount(WardiData data, String day) {
 
 /// A day counts as complete once all five prayers are recorded, whether on
 /// time or made up later.
-bool dayComplete(WardiData data, String day) => recordedCount(data, day) == allPrayers.length;
+bool dayComplete(WardiData data, String day) =>
+    recordedCount(data, day) == allPrayers.length;
 
 /// How many prayers were prayed inside their own time on [day].
 int onTimeCount(WardiData data, String day) => allPrayers
@@ -42,7 +43,9 @@ int prayerStreak(WardiData data, DateTime today) {
 /// [prayerStreak]: today only counts once it reaches the target.
 int salawatStreak(WardiData data, DateTime today) {
   var cursor = dayKey(today);
-  if (data.salawatOn(cursor) < data.salawatTarget) cursor = shiftDay(cursor, -1);
+  if (data.salawatOn(cursor) < data.salawatTarget) {
+    cursor = shiftDay(cursor, -1);
+  }
   var streak = 0;
   while (streak < 400 && data.salawatOn(cursor) >= data.salawatTarget) {
     streak++;
@@ -64,7 +67,11 @@ class MissedDay {
 /// Past days (from the first day the app was used up to yesterday) with at
 /// least one prayer that was never recorded. Newest day first. Today is left
 /// out on purpose: the day is not over yet.
-List<MissedDay> missedDays(WardiData data, DateTime today, {int maxDays = 120}) {
+List<MissedDay> missedDays(
+  WardiData data,
+  DateTime today, {
+  int maxDays = 120,
+}) {
   final first = data.firstDay;
   if (first == null) return const [];
   final days = <MissedDay>[];
@@ -83,8 +90,11 @@ List<MissedDay> missedDays(WardiData data, DateTime today, {int maxDays = 120}) 
 }
 
 /// The number of prayers still owed from past days.
-int qadaDebt(WardiData data, DateTime today, {int maxDays = 120}) =>
-    missedDays(data, today, maxDays: maxDays).fold(0, (total, day) => total + day.count);
+int qadaDebt(WardiData data, DateTime today, {int maxDays = 120}) => missedDays(
+  data,
+  today,
+  maxDays: maxDays,
+).fold(0, (total, day) => total + day.count);
 
 /// Where a khatma plan stands today, including the portion that catches up on
 /// whatever was missed.
@@ -145,7 +155,9 @@ class KhatmaStatus {
   bool get done => totalPages > 0 && pagesRead >= totalPages;
   bool get behind => behindBy > 0;
 
-  int get percent => totalPages == 0 ? 0 : ((pagesRead * 100) / totalPages).round().clamp(0, 100);
+  int get percent => totalPages == 0
+      ? 0
+      : ((pagesRead * 100) / totalPages).round().clamp(0, 100);
 }
 
 KhatmaStatus khatmaStatus(WardiData data, DateTime today) {
@@ -158,12 +170,15 @@ KhatmaStatus khatmaStatus(WardiData data, DateTime today) {
   final started = dayIndex >= 0;
   final perDay = (totalPages / totalDays).ceil();
 
+  // Only days before today are due; today's portion is not "late" yet.
   final expected = !started
       ? 0
-      : ((totalPages * (dayIndex + 1)) / totalDays).ceil().clamp(0, totalPages);
+      : ((totalPages * dayIndex) / totalDays).ceil().clamp(0, totalPages);
   final remaining = (totalPages - pagesRead).clamp(0, totalPages);
   final daysIncludingToday = (totalDays - dayIndex).clamp(1, totalDays);
-  final portionTarget = remaining == 0 ? 0 : (remaining / daysIncludingToday).ceil();
+  final portionTarget = remaining == 0
+      ? 0
+      : (remaining / daysIncludingToday).ceil();
   final readToday = data.pagesOn(dayKey(today));
   final portionLeftToday = (portionTarget - readToday).clamp(0, totalPages);
   final daysLeft = (totalDays - dayIndex - 1).clamp(0, totalDays);
@@ -192,6 +207,7 @@ class DayScore {
     required this.salawat,
     required this.pages,
     required this.complete,
+    this.beforeFirstUse = false,
   });
 
   final String day;
@@ -199,6 +215,7 @@ class DayScore {
   final int salawat;
   final int pages;
   final bool complete;
+  final bool beforeFirstUse;
 }
 
 /// The last [count] days, oldest first, ending today.
@@ -206,25 +223,130 @@ List<DayScore> lastDays(WardiData data, DateTime today, {int count = 30}) {
   final days = <DayScore>[];
   for (var offset = count - 1; offset >= 0; offset--) {
     final key = shiftDate(today, -offset);
-    days.add(DayScore(
-      day: key,
-      prayers: recordedCount(data, key),
-      salawat: data.salawatOn(key),
-      pages: data.pagesOn(key),
-      complete: dayComplete(data, key),
-    ));
+    days.add(
+      DayScore(
+        day: key,
+        prayers: recordedCount(data, key),
+        salawat: data.salawatOn(key),
+        pages: data.pagesOn(key),
+        complete: dayComplete(data, key),
+        beforeFirstUse:
+            data.firstDay != null && key.compareTo(data.firstDay!) < 0,
+      ),
+    );
   }
   return days;
 }
 
 /// Share of the last [days] days on which [prayer] was prayed on time, 0..1.
-double onTimeRate(WardiData data, DateTime today, Prayer prayer, {int days = 30}) {
+double onTimeRate(
+  WardiData data,
+  DateTime today,
+  Prayer prayer, {
+  int days = 30,
+}) {
   if (days < 1) return 0;
   var hits = 0;
+  var counted = 0;
   for (var offset = 0; offset < days; offset++) {
-    if (data.stateOn(shiftDate(today, -offset), prayer) == PrayerState.onTime) hits++;
+    final key = shiftDate(today, -offset);
+    if (data.firstDay != null && key.compareTo(data.firstDay!) < 0) continue;
+    counted++;
+    if (data.stateOn(key, prayer) == PrayerState.onTime) hits++;
   }
-  return hits / days;
+  return counted == 0 ? 0 : hits / counted;
+}
+
+enum ChallengeKind { fajr, mosque }
+
+extension ChallengeInfo on ChallengeKind {
+  String get key => name;
+  String get title => this == ChallengeKind.fajr
+      ? 'تحدي الفجر ٣٠ يوم'
+      : 'تحدي الصلاة في الجامع ٣٠ يوم';
+  String get body => this == ChallengeKind.fajr
+      ? 'سجّل الفجر في وقتها كل يوم لمدة ٣٠ يوم.'
+      : 'صلّي صلاة واحدة على الأقل في الجامع كل يوم، وعلّم عليها بأيقونة الجامع.';
+}
+
+class ChallengeStatus {
+  const ChallengeStatus({
+    required this.kind,
+    required this.started,
+    required this.successDays,
+    required this.elapsedDays,
+    required this.streak,
+    required this.doneToday,
+  });
+  final ChallengeKind kind;
+  final bool started;
+  final int successDays;
+  final int elapsedDays;
+  final int streak;
+  final bool doneToday;
+  bool get complete => successDays >= 30;
+  int get badge => successDays >= 30
+      ? 30
+      : successDays >= 21
+      ? 21
+      : successDays >= 14
+      ? 14
+      : successDays >= 7
+      ? 7
+      : 0;
+  String get encouragement => complete
+      ? 'ما شاء الله، خلصت التحدي كاملًا. ثبّتك الله.'
+      : doneToday
+      ? 'أحسنت، يوم جديد في السلسلة. كمّل بكرة بنفس الهمة.'
+      : streak > 0
+      ? 'سلسلتك $streak يوم، ما تضيعهاش النهاردة.'
+      : 'ابدأ النهاردة، خطوة صغيرة ثابتة أحسن من حماس يوم واحد.';
+}
+
+bool challengeDayDone(WardiData data, ChallengeKind kind, String day) =>
+    kind == ChallengeKind.fajr
+    ? data.stateOn(day, Prayer.fajr) == PrayerState.onTime
+    : data.anyMosque(day);
+
+ChallengeStatus challengeStatus(
+  WardiData data,
+  ChallengeKind kind,
+  DateTime today,
+) {
+  final startKey = data.challengeStarts[kind.key];
+  if (startKey == null) {
+    return ChallengeStatus(
+      kind: kind,
+      started: false,
+      successDays: 0,
+      elapsedDays: 0,
+      streak: 0,
+      doneToday: challengeDayDone(data, kind, dayKey(today)),
+    );
+  }
+  final start = parseDayKey(startKey);
+  final elapsed = (daysBetween(start, today) + 1).clamp(0, 30);
+  var success = 0;
+  for (var i = 0; i < elapsed; i++) {
+    if (challengeDayDone(data, kind, shiftDay(startKey, i))) success++;
+  }
+  var cursor = dayKey(today);
+  if (!challengeDayDone(data, kind, cursor)) cursor = shiftDay(cursor, -1);
+  var streak = 0;
+  while (streak < 30 &&
+      cursor.compareTo(startKey) >= 0 &&
+      challengeDayDone(data, kind, cursor)) {
+    streak++;
+    cursor = shiftDay(cursor, -1);
+  }
+  return ChallengeStatus(
+    kind: kind,
+    started: true,
+    successDays: success,
+    elapsedDays: elapsed,
+    streak: streak,
+    doneToday: challengeDayDone(data, kind, dayKey(today)),
+  );
 }
 
 int totalOnTime(WardiData data) {
