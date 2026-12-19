@@ -43,8 +43,24 @@
 
   <title>وردي — متابعة العبادات اليومية</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    body { margin:0; background:#f3f6f4; font-family: system-ui, sans-serif; }
+    #wardi-loading { position:fixed; inset:0; display:flex; flex-direction:column; gap:14px; align-items:center; justify-content:center; color:#0f766e; z-index:9999; background:#f3f6f4; }
+    #wardi-loading .spinner { width:42px; height:42px; border-radius:50%; border:4px solid #d7e8e3; border-top-color:#0f766e; animation: wardi-spin .8s linear infinite; }
+    @keyframes wardi-spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <div id="wardi-loading" role="status" aria-label="جاري تحميل وردي">
+    <div class="spinner"></div>
+    <div>وردي بيتحمّل…</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('wardi-loading');
+      if (el) el.remove();
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

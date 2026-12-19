@@ -85,7 +85,7 @@ class _ChallengeCard extends StatelessWidget {
                 icon: Icons.local_fire_department_outlined,
               ),
               Pill(
-                text: status.doneToday ? 'النهاردة اتعملت' : 'النهاردة لسه',
+                text: !status.started ? 'لسه ما بدأش' : status.doneToday ? 'النهاردة اتعملت' : 'النهاردة لسه',
                 color: status.doneToday ? Palette.green : Palette.amber,
                 icon: status.doneToday ? Icons.check : Icons.schedule,
               ),

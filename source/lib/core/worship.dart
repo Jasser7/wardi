@@ -294,7 +294,9 @@ class ChallengeStatus {
       : successDays >= 7
       ? 7
       : 0;
-  String get encouragement => complete
+  String get encouragement => !started
+      ? 'لسه ما بدأتش التحدي. ابدأه النهاردة عشان يومك يتحسب.'
+      : complete
       ? 'ما شاء الله، خلصت التحدي كاملًا. ثبّتك الله.'
       : doneToday
       ? 'أحسنت، يوم جديد في السلسلة. كمّل بكرة بنفس الهمة.'
@@ -321,7 +323,7 @@ ChallengeStatus challengeStatus(
       successDays: 0,
       elapsedDays: 0,
       streak: 0,
-      doneToday: challengeDayDone(data, kind, dayKey(today)),
+      doneToday: false,
     );
   }
   final start = parseDayKey(startKey);

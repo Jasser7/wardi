@@ -105,6 +105,25 @@ void main() {
     expect(find.text('فاضل 5 صلوات النهاردة.'), findsOneWidget);
   });
 
+  testWidgets('salawat overflow is labelled beyond the target', (tester) async {
+    final store = await pumpApp(tester);
+    await store.addSalawat(700);
+    await tester.pumpAndSettle();
+    expect(find.text('700'), findsOneWidget);
+    expect(find.text('الهدف 200 ✓'), findsOneWidget);
+    expect(find.textContaining('عدّيت هدفك بـ500'), findsOneWidget);
+  });
+
+  testWidgets('onboarding title uses bundled font family', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = WardiStore();
+    await store.load(now: today);
+    await tester.pumpWidget(WardiApp(store: store));
+    await tester.pumpAndSettle();
+    final title = tester.widget<Text>(find.text('سجّل صلواتك'));
+    expect(title.style?.fontFamily, 'PlexArabic');
+  });
+
   testWidgets('challenges tab shows fajr and mosque challenges', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('التحديات'));

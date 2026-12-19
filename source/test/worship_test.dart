@@ -227,6 +227,15 @@ void main() {
       expect(mosque.doneToday, isTrue);
     });
 
+    test('unstarted challenge does not claim today is done', () {
+      final data = dataWith();
+      data.setState(dayKey(today), Prayer.fajr, PrayerState.onTime);
+      final status = challengeStatus(data, ChallengeKind.fajr, today);
+      expect(status.started, isFalse);
+      expect(status.successDays, 0);
+      expect(status.doneToday, isFalse);
+    });
+
     test('khatma is on plan on day one', () {
       final data = dataWith();
       data.startPlan(startDay: dayKey(today), days: 30, pages: 604);

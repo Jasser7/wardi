@@ -110,7 +110,7 @@ class TodayScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'من $target',
+                      salawat > target ? 'الهدف $target ✓' : 'من $target',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -122,7 +122,9 @@ class TodayScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      salawat >= target
+                      salawat > target
+                          ? 'عدّيت هدفك بـ${salawat - target} — تقبّل الله'
+                          : salawat == target
                           ? 'خلصت وردك النهاردة'
                           : 'فاضل ${target - salawat}',
                       style: Theme.of(context).textTheme.titleMedium,
