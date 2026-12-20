@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wardi/core/prayer_times.dart';
 import 'package:wardi/data/models.dart';
 import 'package:wardi/data/store.dart';
 import 'package:wardi/main.dart';
+import 'package:wardi/ui/screens/today_screen.dart';
+import 'package:wardi/ui/widgets/common.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -171,5 +174,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تحدي الفجر ٣٠ يوم'), findsOneWidget);
     expect(find.text('تحدي الصلاة في الجامع ٣٠ يوم'), findsOneWidget);
+  });
+
+  testWidgets('a prayer whose time has not come cannot be recorded', (
+    tester,
+  ) async {
+    final store = await pumpApp(tester);
+    // 05:30 is after fajr and well before isha.
+    final onTime = find.widgetWithText(StateChip, 'في وقتها');
+    final madeUp = find.widgetWithText(StateChip, 'قضاء');
+    expect(onTime, findsNWidgets(allPrayers.length));
+    expect(tester.widget<StateChip>(onTime.at(4)).onTap, isNull);
+    expect(tester.widget<StateChip>(madeUp.at(4)).onTap, isNull);
+    await tester.tap(onTime.at(4), warnIfMissed: false);
+    await tester.tap(madeUp.at(4), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(store.data.stateOn(store.todayKey, Prayer.isha), isNull);
+    expect(store.data.prayers, isEmpty);
+  });
+
+  testWidgets('a prayer row keeps the name and time on one line', (
+    tester,
+  ) async {
+    final store = await pumpApp(tester);
+    final name = tester.getCenter(find.text('الفجر'));
+    final time = tester.getCenter(
+      find.text(formatTime(store.prayerTimes.startOf(Prayer.fajr))),
+    );
+    final buttons = tester.getCenter(
+      find.widgetWithText(StateChip, 'في وقتها').first,
+    );
+    expect((name.dy - time.dy).abs(), lessThan(2));
+    expect(buttons.dy, greaterThan(name.dy + 10));
+    expect(buttons.dy, greaterThan(time.dy + 10));
+  });
+
+  testWidgets('the city sits on its own line above the next prayer', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.byIcon(Icons.place_outlined), findsOneWidget);
+    final city = tester.getCenter(find.text('القاهرة'));
+    final next = tester.getCenter(find.textContaining('دلوقتي ·'));
+    expect(city.dy, lessThan(next.dy));
+  });
+
+  testWidgets('the empty streak pill is spelled سلسلة', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('ابدأ سلسلة'), findsOneWidget);
+  });
+
+  testWidgets('the today list leaves room for the navigation bar', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final list = tester.widget<ListView>(
+      find.descendant(
+        of: find.byType(TodayScreen),
+        matching: find.byType(ListView),
+      ),
+    );
+    final padding = list.padding as EdgeInsets;
+    expect(padding.bottom, greaterThanOrEqualTo(40));
   });
 }
