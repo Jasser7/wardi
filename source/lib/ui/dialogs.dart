@@ -3,70 +3,86 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
 
-/// Asks for a khatma plan: how many days, over how many pages.
+/// Asks in how many days the user wants to finish the khatma. The number is
+/// typed freely — no fixed presets — and the 604 mushaf pages are split
+/// over it.
 Future<({int days, int pages})?> showPlanDialog(
   BuildContext context, {
   int initialDays = 30,
   int initialPages = 604,
 }) {
   final daysController = TextEditingController(text: '$initialDays');
-  final pagesController = TextEditingController(text: '$initialPages');
   return showDialog<({int days, int pages})>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('خطة الختمة'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('قسّم المصحف على كام يوم، وهو يحسبلك ورد كل يوم لوحده.',
-              style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 14),
-          TextField(
-            controller: daysController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'عدد الأيام'),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: pagesController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'عدد الصفحات'),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 6,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) {
+        final days = parseArabicNumber(daysController.text);
+        final valid = days != null && days >= 1 && days <= 365;
+        return AlertDialog(
+          title: const Text('خطة الختمة'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final preset in const [30, 60, 90])
-                ActionChip(
-                  label: Text('$preset يوم'),
-                  onPressed: () => daysController.text = '$preset',
+              Text(
+                'عايز تختم المصحف (604 صفحة) في كام يوم؟ اكتب الرقم اللي يناسبك، وهو يقسّملك الورد كل يوم.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: daysController,
+                keyboardType: TextInputType.number,
+                autofocus: true,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  labelText: 'عدد الأيام',
+                  hintText: 'مثال: ٤٥',
                 ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                valid
+                    ? 'وردك هيبقى حوالي ${(604 / days).ceil()} صفحة في اليوم.'
+                    : 'اكتب رقم من ١ ل٣٦٥ يوم.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('إلغاء')),
-        FilledButton(
-          onPressed: () {
-            final days = int.tryParse(daysController.text.trim());
-            final pages = int.tryParse(pagesController.text.trim());
-            if (days == null || pages == null) return;
-            Navigator.of(context).pop((
-              days: clampPlanDays(days),
-              pages: clampPlanPages(pages),
-            ));
-          },
-          child: const Text('ابدأ'),
-        ),
-      ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: valid
+                  ? () =>
+                        Navigator.of(context)
+                            .pop((days: clampPlanDays(days), pages: 604))
+                  : null,
+              child: const Text('ابدأ'),
+            ),
+          ],
+        );
+      },
     ),
   );
 }
 
+/// Parses a number typed with Western or Arabic-Indic digits.
+int? parseArabicNumber(String raw) {
+  final western = raw.trim().replaceAllMapped(
+    RegExp(r'[٠-٩۰-۹]'),
+    (m) => '${'٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(m.group(0)!) % 10}',
+  );
+  return int.tryParse(western);
+}
+
 /// Asks for a number of pages to log.
-Future<int?> showPagesDialog(BuildContext context, {String title = 'سجّل صفحات', int initial = 1}) {
+Future<int?> showPagesDialog(
+  BuildContext context, {
+  String title = 'سجّل صفحات',
+  int initial = 1,
+}) {
   final controller = TextEditingController(text: '$initial');
   return showDialog<int>(
     context: context,
@@ -79,7 +95,10 @@ Future<int?> showPagesDialog(BuildContext context, {String title = 'سجّل ص�
         decoration: const InputDecoration(labelText: 'عدد الصفحات'),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('إلغاء')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('إلغاء'),
+        ),
         FilledButton(
           onPressed: () {
             final value = int.tryParse(controller.text.trim());
@@ -107,7 +126,10 @@ Future<bool> showConfirm(
       title: Text(title),
       content: Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('إلغاء')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('إلغاء'),
+        ),
         FilledButton(
           style: destructive
               ? FilledButton.styleFrom(backgroundColor: Palette.red)

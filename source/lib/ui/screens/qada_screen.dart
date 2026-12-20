@@ -27,15 +27,22 @@ class QadaScreen extends StatelessWidget {
           color: debt == 0
               ? null
               : (Theme.of(context).brightness == Brightness.dark
-                  ? Palette.amber.withValues(alpha: 0.12)
-                  : Palette.amberSoft),
+                    ? Palette.amber.withValues(alpha: 0.12)
+                    : Palette.amberSoft),
           child: Row(
             children: [
               Container(
                 width: 46,
                 height: 46,
-                decoration: const BoxDecoration(color: Palette.amber, shape: BoxShape.circle),
-                child: Icon(debt == 0 ? Icons.check : Icons.history, color: Colors.white, size: 22),
+                decoration: const BoxDecoration(
+                  color: Palette.amber,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  debt == 0 ? Icons.check : Icons.history,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -44,9 +51,8 @@ class QadaScreen extends StatelessWidget {
                   children: [
                     Text(
                       debt == 0 ? 'مفيش قضاء عليك' : 'فاضل $debt صلاة قضاء',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: debt == 0 ? null : Palette.amber,
-                          ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(color: debt == 0 ? null : Palette.amber),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -83,8 +89,10 @@ class QadaScreen extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(arabicDate(parseDayKey(day.day)),
-                              style: Theme.of(context).textTheme.titleMedium),
+                          child: Text(
+                            arabicDate(parseDayKey(day.day)),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                         ),
                         Pill(text: '${day.count} ناقصة', color: Palette.amber),
                       ],
@@ -109,8 +117,10 @@ class QadaScreen extends StatelessWidget {
           if (days.length > 30)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('باقي ${days.length - 30} يوم أقدم مش ظاهرين هنا.',
-                  style: Theme.of(context).textTheme.bodySmall),
+              child: Text(
+                'باقي ${days.length - 30} يوم أقدم مش ظاهرين هنا.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
         ],
       ],
@@ -140,9 +150,14 @@ class _QadaChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(prayer.label,
-                style: const TextStyle(
-                    fontFamily: 'PlexArabic', fontSize: 12.5, fontWeight: FontWeight.w600)),
+            Text(
+              prayer.label,
+              style: const TextStyle(
+                fontFamily: 'PlexArabic',
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(width: 6),
             const Icon(Icons.replay, size: 13, color: Palette.amber),
           ],

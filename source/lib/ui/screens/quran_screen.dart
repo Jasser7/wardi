@@ -6,6 +6,7 @@ import '../../core/worship.dart';
 import '../../data/store.dart';
 import '../dialogs.dart';
 import '../widgets/common.dart';
+import 'quran_reader_screen.dart';
 
 /// The khatma: where the plan stands, what is owed today, and the last week of
 /// reading.
@@ -32,14 +33,28 @@ class QuranScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Center(
-            child: FilledButton(
-              onPressed: () async {
-                final plan = await showPlanDialog(context);
-                if (plan != null) {
-                  await store.startPlan(days: plan.days, pages: plan.pages);
-                }
-              },
-              child: const Text('ابدأ ختمة'),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: () async {
+                    final plan = await showPlanDialog(context);
+                    if (plan != null) {
+                      await store.startPlan(days: plan.days, pages: plan.pages);
+                    }
+                  },
+                  child: const Text('ابدأ ختمة'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => QuranReaderScreen(store: store),
+                    ),
+                  ),
+                  icon: const Icon(Icons.menu_book_outlined, size: 18),
+                  label: const Text('افتح المصحف'),
+                ),
+              ],
             ),
           ),
         ],
@@ -148,6 +163,31 @@ class QuranScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (!status.done) ...[
+                Text(
+                  wirdRange(status).doneToday
+                      ? 'ورد النهاردة كان ${wirdRange(status).label} وخلصته ✓'
+                      : 'ورد النهاردة ${wirdRange(status).label}، وفاضل عليك ${wirdRange(status).leftLabel}.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => QuranReaderScreen(
+                          store: store,
+                          initialPage: wirdRange(status).next,
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.menu_book_outlined, size: 18),
+                    label: const Text('اقرأ ورد النهاردة من المصحف'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               Row(
                 children: [
                   Expanded(

@@ -8,7 +8,11 @@ final today = DateTime(2026, 12, 19);
 WardiData dataWith({String? firstDay}) =>
     WardiData(firstDay: firstDay ?? dayKey(today));
 
-void fillDay(WardiData data, DateTime day, {PrayerState state = PrayerState.onTime}) {
+void fillDay(
+  WardiData data,
+  DateTime day, {
+  PrayerState state = PrayerState.onTime,
+}) {
   for (final prayer in allPrayers) {
     data.setState(dayKey(day), prayer, state);
   }
@@ -94,8 +98,14 @@ void main() {
 
   group('qada', () {
     test('past days with missing prayers become debt, today does not', () {
-      final data = WardiData(firstDay: dayKey(today.subtract(const Duration(days: 3))));
-      data.setState(dayKey(today.subtract(const Duration(days: 1))), Prayer.fajr, PrayerState.onTime);
+      final data = WardiData(
+        firstDay: dayKey(today.subtract(const Duration(days: 3))),
+      );
+      data.setState(
+        dayKey(today.subtract(const Duration(days: 1))),
+        Prayer.fajr,
+        PrayerState.onTime,
+      );
       final days = missedDays(data, today);
       expect(days.length, 3);
       expect(days.first.day, dayKey(today.subtract(const Duration(days: 1))));
@@ -104,9 +114,15 @@ void main() {
     });
 
     test('marking a prayer as made up removes it from the debt', () {
-      final data = WardiData(firstDay: dayKey(today.subtract(const Duration(days: 1))));
+      final data = WardiData(
+        firstDay: dayKey(today.subtract(const Duration(days: 1))),
+      );
       expect(qadaDebt(data, today), 5);
-      data.setState(dayKey(today.subtract(const Duration(days: 1))), Prayer.isha, PrayerState.madeUp);
+      data.setState(
+        dayKey(today.subtract(const Duration(days: 1))),
+        Prayer.isha,
+        PrayerState.madeUp,
+      );
       expect(qadaDebt(data, today), 4);
       expect(totalMadeUp(data), 1);
     });
@@ -129,14 +145,16 @@ void main() {
       expect(status.percent, 0);
     });
 
-    test('today’s portion shrinks as pages are logged', () {
+    test('today’s portion is fixed at the start of today', () {
       final data = dataWith();
       data.startPlan(startDay: dayKey(today), days: 30, pages: 604);
       data.addPages(dayKey(today), 10);
       final status = khatmaStatus(data, today);
       expect(status.readToday, 10);
-      // 594 pages left over 30 days is 20 for today, 10 of them already read.
-      expect(status.portionLeftToday, 10);
+      // Today's portion was 21 pages this morning; logging 10 of them
+      // leaves 11, it does not shrink the portion to 20.
+      expect(status.portionToday, 21);
+      expect(status.portionLeftToday, 11);
       expect(status.pagesRead, 10);
     });
 
@@ -176,7 +194,11 @@ void main() {
 
     test('a plan that starts tomorrow has not started yet', () {
       final data = dataWith();
-      data.startPlan(startDay: dayKey(today.add(const Duration(days: 1))), days: 10, pages: 100);
+      data.startPlan(
+        startDay: dayKey(today.add(const Duration(days: 1))),
+        days: 10,
+        pages: 100,
+      );
       final status = khatmaStatus(data, today);
       expect(status.started, isFalse);
       expect(status.expected, 0);
@@ -202,17 +224,30 @@ void main() {
     test('on time rate only counts on-time prayers', () {
       final data = dataWith();
       data.setState(dayKey(today), Prayer.fajr, PrayerState.onTime);
-      data.setState(dayKey(today.subtract(const Duration(days: 1))), Prayer.fajr, PrayerState.madeUp);
+      data.setState(
+        dayKey(today.subtract(const Duration(days: 1))),
+        Prayer.fajr,
+        PrayerState.madeUp,
+      );
       expect(onTimeRate(data, today, Prayer.fajr, days: 2), 0.5);
-      expect(onTimeRate(data, today, Prayer.fajr, days: 30), 0.5); // only 2 days since first use are counted
+      expect(
+        onTimeRate(data, today, Prayer.fajr, days: 30),
+        0.5,
+      ); // only 2 days since first use are counted
     });
   });
 
   group('challenges', () {
     test('fajr and mosque progress, streak and badge', () {
-      final data = WardiData(firstDay: dayKey(today.subtract(const Duration(days: 6))));
-      data.challengeStarts['fajr'] = dayKey(today.subtract(const Duration(days: 6)));
-      data.challengeStarts['mosque'] = dayKey(today.subtract(const Duration(days: 6)));
+      final data = WardiData(
+        firstDay: dayKey(today.subtract(const Duration(days: 6))),
+      );
+      data.challengeStarts['fajr'] = dayKey(
+        today.subtract(const Duration(days: 6)),
+      );
+      data.challengeStarts['mosque'] = dayKey(
+        today.subtract(const Duration(days: 6)),
+      );
       for (var i = 0; i < 7; i++) {
         final day = dayKey(today.subtract(Duration(days: i)));
         data.setState(day, Prayer.fajr, PrayerState.onTime);
@@ -269,7 +304,11 @@ void main() {
     test('unknown prayers and states are dropped, not trusted', () {
       final restored = WardiData.fromJson({
         'prayers': {
-          '2026-12-19': {'fajr': 'onTime', 'tahajjud': 'onTime', 'asr': 'maybe'},
+          '2026-12-19': {
+            'fajr': 'onTime',
+            'tahajjud': 'onTime',
+            'asr': 'maybe',
+          },
         },
       });
       expect(restored.prayers['2026-12-19'], {'fajr': 'onTime'});

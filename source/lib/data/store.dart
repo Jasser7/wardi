@@ -148,6 +148,16 @@ class WardiStore extends ChangeNotifier {
     await _save();
   }
 
+  /// Marks the mushaf as read up to [page], crediting the difference to
+  /// today. No-op without a plan or when the page is already read.
+  Future<void> markPageRead(int page) async {
+    if (!_data.hasPlan) return;
+    final target = page.clamp(1, 604);
+    final diff = target - _data.pagesRead;
+    if (diff <= 0) return;
+    await addPages(diff);
+  }
+
   Future<void> undoPages() async {
     final pages = _lastPages;
     if (pages == null) return;

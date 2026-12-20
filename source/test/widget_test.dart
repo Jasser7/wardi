@@ -25,7 +25,9 @@ void main() {
     return store;
   }
 
-  testWidgets('the first screen lists the five prayers and the date', (tester) async {
+  testWidgets('the first screen lists the five prayers and the date', (
+    tester,
+  ) async {
     await pumpApp(tester);
     expect(find.text('السبت 19 ديسمبر 2026'), findsOneWidget);
     for (final prayer in allPrayers) {
@@ -62,7 +64,9 @@ void main() {
     expect(find.textContaining('ورد النهاردة 21 صفحة'), findsWidgets);
   });
 
-  testWidgets('the qada tab shows a clean slate on a fresh install', (tester) async {
+  testWidgets('the qada tab shows a clean slate on a fresh install', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('القضاء'));
     await tester.pumpAndSettle();
@@ -86,7 +90,9 @@ void main() {
     expect(store.data.salawatTarget, 300);
   });
 
-  testWidgets('first run shows labelled examples then starts from zero', (tester) async {
+  testWidgets('first run shows labelled examples then starts from zero', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -124,12 +130,46 @@ void main() {
     expect(title.style?.fontFamily, 'PlexArabic');
   });
 
-  testWidgets('challenges tab shows fajr and mosque challenges', (tester) async {
+  testWidgets('khatma days are typed freely, wird shows real pages', (
+    tester,
+  ) async {
+    final store = await pumpApp(tester);
+    await tester.tap(find.text('ابدأ ختمة'));
+    await tester.pumpAndSettle();
+    expect(find.text('30 يوم'), findsNothing);
+    expect(find.text('60 يوم'), findsNothing);
+    await tester.enterText(find.byType(TextField), '٤٥');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('14 صفحة في اليوم'), findsOneWidget);
+    await tester.tap(find.text('ابدأ'));
+    await tester.pumpAndSettle();
+    expect(store.data.planDays, 45);
+    expect(
+      find.textContaining('ورد النهاردة من صفحة 1 لصفحة 14'),
+      findsWidgets,
+    );
+    await tester.tap(find.text('اقرأ ورد النهاردة'));
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    expect(find.textContaining('المصحف · صفحة ١'), findsOneWidget);
+    expect(find.textContaining('ٱلْفَاتِحَةِ'), findsWidgets);
+    await tester.tap(find.text('خلصت الصفحة دي'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(store.data.pagesRead, 1);
+    expect(find.textContaining('المصحف · صفحة ٢'), findsOneWidget);
+  });
+
+  testWidgets('challenges tab shows fajr and mosque challenges', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('التحديات'));
     await tester.pumpAndSettle();
     expect(find.text('تحدي الفجر ٣٠ يوم'), findsOneWidget);
     expect(find.text('تحدي الصلاة في الجامع ٣٠ يوم'), findsOneWidget);
   });
-
 }

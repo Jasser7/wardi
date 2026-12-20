@@ -7,6 +7,7 @@ import '../../data/models.dart';
 import '../../data/store.dart';
 import '../dialogs.dart';
 import '../widgets/common.dart';
+import 'quran_reader_screen.dart';
 
 /// The screen a person opens first: today's date, the five prayers, the
 /// salawat counter, and today's Quran portion.
@@ -372,7 +373,37 @@ class _KhatmaToday extends StatelessWidget {
           'قرأت ${status.pagesRead} من ${status.totalPages} صفحة · فاضل ${status.remaining} · ${status.daysLeft} يوم',
           style: Theme.of(context).textTheme.bodySmall,
         ),
+        if (!status.done) ...[
+          const SizedBox(height: 6),
+          Text(
+            wirdRange(status).doneToday
+                ? 'ورد النهاردة كان ${wirdRange(status).label} وخلصته ✓'
+                : 'ورد النهاردة ${wirdRange(status).label}، وفاضل عليك ${wirdRange(status).leftLabel}.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ],
         const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: status.done
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => QuranReaderScreen(
+                            store: store,
+                            initialPage: wirdRange(status).next,
+                          ),
+                        ),
+                      ),
+                icon: const Icon(Icons.menu_book_outlined, size: 18),
+                label: const Text('اقرأ ورد النهاردة'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
@@ -429,14 +460,28 @@ class _NoPlan extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
-        FilledButton(
-          onPressed: () async {
-            final plan = await showPlanDialog(context);
-            if (plan != null) {
-              await store.startPlan(days: plan.days, pages: plan.pages);
-            }
-          },
-          child: const Text('ابدأ ختمة'),
+        Row(
+          children: [
+            FilledButton(
+              onPressed: () async {
+                final plan = await showPlanDialog(context);
+                if (plan != null) {
+                  await store.startPlan(days: plan.days, pages: plan.pages);
+                }
+              },
+              child: const Text('ابدأ ختمة'),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => QuranReaderScreen(store: store),
+                ),
+              ),
+              icon: const Icon(Icons.menu_book_outlined, size: 18),
+              label: const Text('افتح المصحف'),
+            ),
+          ],
         ),
       ],
     );

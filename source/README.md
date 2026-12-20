@@ -61,7 +61,7 @@ flutter run -d chrome
 A production web build:
 
 ```bash
-flutter build web --release --base-href /wardi/
+flutter build web --release --base-href /wardi/ --no-web-resources-cdn
 ```
 
 ## Project layout

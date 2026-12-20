@@ -107,6 +107,7 @@ class KhatmaStatus {
     required this.pagesRead,
     required this.perDay,
     required this.expected,
+    required this.portionToday,
     required this.portionLeftToday,
     required this.remaining,
     required this.behindBy,
@@ -122,6 +123,7 @@ class KhatmaStatus {
     pagesRead: 0,
     perDay: 0,
     expected: 0,
+    portionToday: 0,
     portionLeftToday: 0,
     remaining: 0,
     behindBy: 0,
@@ -142,6 +144,10 @@ class KhatmaStatus {
 
   /// Pages that should have been read by the end of today.
   final int expected;
+
+  /// Today's whole portion, fixed by where the plan stood at the start of
+  /// today. Reading pages today does not shrink it.
+  final int portionToday;
 
   /// What is still owed today after counting today's pages.
   final int portionLeftToday;
@@ -176,11 +182,19 @@ KhatmaStatus khatmaStatus(WardiData data, DateTime today) {
       : ((totalPages * dayIndex) / totalDays).ceil().clamp(0, totalPages);
   final remaining = (totalPages - pagesRead).clamp(0, totalPages);
   final daysIncludingToday = (totalDays - dayIndex).clamp(1, totalDays);
-  final portionTarget = remaining == 0
-      ? 0
-      : (remaining / daysIncludingToday).ceil();
   final readToday = data.pagesOn(dayKey(today));
-  final portionLeftToday = (portionTarget - readToday).clamp(0, totalPages);
+  // Anchor today's portion to the start of today: spread what was still
+  // unread this morning over the days left including today. Recomputing
+  // from the pages left *now* would shrink today's end page as the user
+  // reads (604/30: end page 21, then 20 after 5 pages, "done" at 20).
+  final remainingAtStart = (totalPages - (pagesRead - readToday)).clamp(
+    0,
+    totalPages,
+  );
+  final portionToday = remainingAtStart == 0
+      ? 0
+      : (remainingAtStart / daysIncludingToday).ceil();
+  final portionLeftToday = (portionToday - readToday).clamp(0, totalPages);
   final daysLeft = (totalDays - dayIndex - 1).clamp(0, totalDays);
 
   return KhatmaStatus(
@@ -191,12 +205,43 @@ KhatmaStatus khatmaStatus(WardiData data, DateTime today) {
     pagesRead: pagesRead,
     perDay: perDay,
     expected: expected,
+    portionToday: portionToday,
     portionLeftToday: portionLeftToday,
     remaining: remaining,
     behindBy: expected - pagesRead,
     daysLeft: daysLeft,
     readToday: readToday,
   );
+}
+
+/// The actual mushaf pages of today's wird: the whole portion for today
+/// ([start]..[end]) and what is still left of it ([next]..[end]).
+class WirdRange {
+  const WirdRange({required this.start, required this.next, required this.end});
+
+  /// First page of today's portion (already read pages included).
+  final int start;
+
+  /// First page not read yet.
+  final int next;
+
+  /// Last page of today's portion. Less than [start] when nothing is owed.
+  final int end;
+
+  bool get doneToday => next > end;
+  String get label =>
+      start == end ? 'صفحة $start' : 'من صفحة $start لصفحة $end';
+  String get leftLabel =>
+      next == end ? 'صفحة $next' : 'من صفحة $next لصفحة $end';
+}
+
+WirdRange wirdRange(KhatmaStatus status) {
+  final read = status.pagesRead.clamp(0, 604);
+  final start = (read - status.readToday + 1).clamp(1, 604);
+  // The end page is fixed by today's whole portion, so it neither shrinks
+  // as pages are read nor grows when the user reads past it.
+  final end = (start + status.portionToday - 1).clamp(0, 604);
+  return WirdRange(start: start, next: read + 1, end: end);
 }
 
 /// One day of history for the charts.

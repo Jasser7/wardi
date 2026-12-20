@@ -25,7 +25,10 @@ class Palette {
 }
 
 ThemeData buildTheme({bool dark = false}) {
-  final base = ThemeData(useMaterial3: true, brightness: dark ? Brightness.dark : Brightness.light);
+  final base = ThemeData(
+    useMaterial3: true,
+    brightness: dark ? Brightness.dark : Brightness.light,
+  );
   final ink = dark ? Palette.darkInk : Palette.ink;
   return base.copyWith(
     scaffoldBackgroundColor: dark ? Palette.darkBg : Palette.background,
@@ -36,21 +39,103 @@ ThemeData buildTheme({bool dark = false}) {
       brightness: dark ? Brightness.dark : Brightness.light,
     ),
     textTheme: TextTheme(
-      displayLarge: TextStyle(fontFamily: 'PlexArabic', fontFamilyFallback: const ['PlexArabic'], fontWeight: FontWeight.w700, color: ink, fontSize: 32),
-      displayMedium: TextStyle(fontFamily: 'PlexArabic', fontFamilyFallback: const ['PlexArabic'], fontWeight: FontWeight.w700, color: ink, fontSize: 28),
-      displaySmall: TextStyle(fontFamily: 'PlexArabic', fontFamilyFallback: const ['PlexArabic'], fontWeight: FontWeight.w700, color: ink, fontSize: 26),
-      headlineLarge: TextStyle(fontFamily: 'PlexArabic', fontFamilyFallback: const ['PlexArabic'], fontWeight: FontWeight.w700, color: ink, fontSize: 26),
-      headlineSmall: TextStyle(fontFamily: 'PlexArabic', fontFamilyFallback: const ['PlexArabic'], fontWeight: FontWeight.w700, color: ink, fontSize: 22, height: 1.35),
-      titleSmall: TextStyle(fontFamily: 'PlexArabic', fontFamilyFallback: const ['PlexArabic'], fontWeight: FontWeight.w600, color: ink, fontSize: 13),
-      labelMedium: TextStyle(fontFamily: 'PlexArabic', fontFamilyFallback: const ['PlexArabic'], fontWeight: FontWeight.w600, color: ink, fontSize: 12),
-      labelSmall: TextStyle(fontFamily: 'PlexArabic', fontFamilyFallback: const ['PlexArabic'], fontWeight: FontWeight.w600, color: ink, fontSize: 11),
-      headlineMedium: TextStyle(fontFamily: 'PlexArabic', fontWeight: FontWeight.w700, color: ink, fontSize: 24),
-      titleLarge: TextStyle(fontFamily: 'PlexArabic', fontWeight: FontWeight.w700, color: ink, fontSize: 18),
-      titleMedium: TextStyle(fontFamily: 'PlexArabic', fontWeight: FontWeight.w600, color: ink, fontSize: 15),
-      bodyLarge: TextStyle(fontFamily: 'PlexArabic', color: ink, fontSize: 14, height: 1.6),
-      bodyMedium: TextStyle(fontFamily: 'PlexArabic', color: ink, fontSize: 13, height: 1.5),
-      bodySmall: TextStyle(fontFamily: 'PlexArabic', color: dark ? Palette.darkMuted : Palette.muted, fontSize: 11.5),
-      labelLarge: TextStyle(fontFamily: 'PlexArabic', fontWeight: FontWeight.w600, color: ink),
+      displayLarge: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontFamilyFallback: const ['PlexArabic'],
+        fontWeight: FontWeight.w700,
+        color: ink,
+        fontSize: 32,
+      ),
+      displayMedium: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontFamilyFallback: const ['PlexArabic'],
+        fontWeight: FontWeight.w700,
+        color: ink,
+        fontSize: 28,
+      ),
+      displaySmall: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontFamilyFallback: const ['PlexArabic'],
+        fontWeight: FontWeight.w700,
+        color: ink,
+        fontSize: 26,
+      ),
+      headlineLarge: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontFamilyFallback: const ['PlexArabic'],
+        fontWeight: FontWeight.w700,
+        color: ink,
+        fontSize: 26,
+      ),
+      headlineSmall: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontFamilyFallback: const ['PlexArabic'],
+        fontWeight: FontWeight.w700,
+        color: ink,
+        fontSize: 22,
+        height: 1.35,
+      ),
+      titleSmall: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontFamilyFallback: const ['PlexArabic'],
+        fontWeight: FontWeight.w600,
+        color: ink,
+        fontSize: 13,
+      ),
+      labelMedium: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontFamilyFallback: const ['PlexArabic'],
+        fontWeight: FontWeight.w600,
+        color: ink,
+        fontSize: 12,
+      ),
+      labelSmall: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontFamilyFallback: const ['PlexArabic'],
+        fontWeight: FontWeight.w600,
+        color: ink,
+        fontSize: 11,
+      ),
+      headlineMedium: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontWeight: FontWeight.w700,
+        color: ink,
+        fontSize: 24,
+      ),
+      titleLarge: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontWeight: FontWeight.w700,
+        color: ink,
+        fontSize: 18,
+      ),
+      titleMedium: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontWeight: FontWeight.w600,
+        color: ink,
+        fontSize: 15,
+      ),
+      bodyLarge: TextStyle(
+        fontFamily: 'PlexArabic',
+        color: ink,
+        fontSize: 14,
+        height: 1.6,
+      ),
+      bodyMedium: TextStyle(
+        fontFamily: 'PlexArabic',
+        color: ink,
+        fontSize: 13,
+        height: 1.5,
+      ),
+      bodySmall: TextStyle(
+        fontFamily: 'PlexArabic',
+        color: dark ? Palette.darkMuted : Palette.muted,
+        fontSize: 11.5,
+      ),
+      labelLarge: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontWeight: FontWeight.w600,
+        color: ink,
+      ),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: dark ? Palette.darkBg : Palette.background,
@@ -61,23 +146,40 @@ ThemeData buildTheme({bool dark = false}) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: dark ? Palette.darkSurface : Palette.surface,
-      indicatorColor: dark ? Palette.brand.withValues(alpha: 0.28) : Palette.brandSoft,
+      indicatorColor: dark
+          ? Palette.brand.withValues(alpha: 0.28)
+          : Palette.brandSoft,
       surfaceTintColor: Colors.transparent,
-      labelTextStyle: WidgetStatePropertyAll(TextStyle(
-        fontFamily: 'PlexArabic',
-        fontSize: 11.5,
-        fontWeight: FontWeight.w600,
-        color: ink,
-      )),
+      labelTextStyle: WidgetStatePropertyAll(
+        TextStyle(
+          fontFamily: 'PlexArabic',
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          color: ink,
+        ),
+      ),
     ),
-    dividerTheme: DividerThemeData(color: dark ? Palette.darkLine : Palette.line, space: 1, thickness: 1),
+    dividerTheme: DividerThemeData(
+      color: dark ? Palette.darkLine : Palette.line,
+      space: 1,
+      thickness: 1,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: dark ? Palette.darkSurface : Palette.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: dark ? Palette.darkLine : Palette.line)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: dark ? Palette.darkLine : Palette.line)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Palette.brand, width: 1.6)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: dark ? Palette.darkLine : Palette.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: dark ? Palette.darkLine : Palette.line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Palette.brand, width: 1.6),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -85,7 +187,11 @@ ThemeData buildTheme({bool dark = false}) {
         foregroundColor: Colors.white,
         minimumSize: const Size(0, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontFamily: 'PlexArabic', fontWeight: FontWeight.w600, fontSize: 14),
+        textStyle: const TextStyle(
+          fontFamily: 'PlexArabic',
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -94,25 +200,46 @@ ThemeData buildTheme({bool dark = false}) {
         minimumSize: const Size(0, 46),
         side: BorderSide(color: dark ? Palette.darkLine : Palette.line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontFamily: 'PlexArabic', fontWeight: FontWeight.w600, fontSize: 14),
+        textStyle: const TextStyle(
+          fontFamily: 'PlexArabic',
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: Palette.brand,
-        textStyle: const TextStyle(fontFamily: 'PlexArabic', fontWeight: FontWeight.w600, fontSize: 13),
+        textStyle: const TextStyle(
+          fontFamily: 'PlexArabic',
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: dark ? Palette.darkSurface : Palette.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      titleTextStyle: TextStyle(fontFamily: 'PlexArabic', fontWeight: FontWeight.w700, fontSize: 17, color: ink),
-      contentTextStyle: TextStyle(fontFamily: 'PlexArabic', fontSize: 13.5, height: 1.6, color: ink),
+      titleTextStyle: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontWeight: FontWeight.w700,
+        fontSize: 17,
+        color: ink,
+      ),
+      contentTextStyle: TextStyle(
+        fontFamily: 'PlexArabic',
+        fontSize: 13.5,
+        height: 1.6,
+        color: ink,
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: ink,
-      contentTextStyle: TextStyle(fontFamily: 'PlexArabic', color: dark ? Palette.darkBg : Colors.white),
+      contentTextStyle: TextStyle(
+        fontFamily: 'PlexArabic',
+        color: dark ? Palette.darkBg : Colors.white,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
   );

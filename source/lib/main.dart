@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
+import 'data/amiri_font.dart';
 import 'data/store.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/onboarding_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadAmiriQuranFont();
   final store = WardiStore();
   await store.load();
   runApp(WardiApp(store: store));

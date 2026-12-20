@@ -74,7 +74,9 @@ void main() {
     expect(WardiStore.decode('[]').prayers, isEmpty);
     expect(WardiStore.decode(null).prayers, isEmpty);
     final json = jsonEncode({
-      'prayers': {'2026-12-19': {'fajr': 'onTime'}},
+      'prayers': {
+        '2026-12-19': {'fajr': 'onTime'},
+      },
       'salawatTarget': 250,
     });
     expect(WardiStore.decode(json).salawatTarget, 250);
