@@ -29,7 +29,9 @@ class TodayScreen extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 28),
+      // Bottom padding clears the navigation bar, so the last card never sits
+      // under it when the list is scrolled all the way down.
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 48),
       children: [
         Panel(
           child: Column(
@@ -79,34 +81,53 @@ class TodayScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const SectionLabel('مواقيت الصلاة'),
         Panel(
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _nextPrayerText(store),
-                      style: Theme.of(context).textTheme.titleMedium,
+              // The city sits on its own line with a pin, so it no longer
+              // floats loose at the far end of the card.
+              Row(
+                children: [
+                  Icon(
+                    Icons.place_outlined,
+                    size: 16,
+                    color: dark ? Palette.darkMuted : Palette.muted,
+                  ),
+                  const SizedBox(width: 4),
+                  DropdownButton<String>(
+                    value: cityByKey(data.cityKey).key,
+                    isDense: true,
+                    iconSize: 18,
+                    padding: EdgeInsets.zero,
+                    underline: const SizedBox.shrink(),
+                    style: TextStyle(
+                      fontFamily: 'PlexArabic',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: dark ? Palette.darkMuted : Palette.muted,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'حساب فلكي بدون نت · طريقة مصر · الشروق ${formatTime(store.prayerTimes.sunrise)}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              DropdownButton<String>(
-                value: cityByKey(data.cityKey).key,
-                underline: const SizedBox.shrink(),
-                items: [
-                  for (final city in egyptCities)
-                    DropdownMenuItem(value: city.key, child: Text(city.label)),
+                    items: [
+                      for (final city in egyptCities)
+                        DropdownMenuItem(
+                          value: city.key,
+                          child: Text(city.label),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) store.setCity(value);
+                    },
+                  ),
                 ],
-                onChanged: (value) {
-                  if (value != null) store.setCity(value);
-                },
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _nextPrayerText(store),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'حساب فلكي بدون نت · طريقة مصر · الشروق ${formatTime(store.prayerTimes.sunrise)}',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
@@ -254,88 +275,160 @@ class _PrayerRow extends StatelessWidget {
     final times = store.prayerTimes;
     final window = store.windowFor(prayer);
     final inMosque = store.data.inMosque(day, prayer);
+    final muted = dark ? Palette.darkMuted : Palette.muted;
+    // Nothing can be recorded for a prayer whose time has not come yet: its
+    // buttons stay visible but clearly out of reach.
+    final locked = window == PrayerWindow.before;
+    final hint = locked
+        ? 'لسه ما جاش وقتها'
+        : window == PrayerWindow.current
+        ? 'وقتها دلوقتي'
+        : 'وقتها عدى';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: state == PrayerState.onTime
-                  ? Palette.greenSoft
-                  : state == PrayerState.madeUp
-                  ? Palette.amberSoft
-                  : (dark ? Palette.darkLine : Palette.background),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              state == PrayerState.onTime
-                  ? Icons.check
-                  : state == PrayerState.madeUp
-                  ? Icons.replay
-                  : Icons.circle_outlined,
-              size: 16,
-              color: state == PrayerState.onTime
-                  ? Palette.green
-                  : state == PrayerState.madeUp
-                  ? Palette.amber
-                  : (dark ? Palette.darkMuted : Palette.muted),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: state == PrayerState.onTime
+                      ? Palette.greenSoft
+                      : state == PrayerState.madeUp
+                      ? Palette.amberSoft
+                      : (dark ? Palette.darkLine : Palette.background),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  state == PrayerState.onTime
+                      ? Icons.check
+                      : state == PrayerState.madeUp
+                      ? Icons.replay
+                      : Icons.circle_outlined,
+                  size: 15,
+                  color: state == PrayerState.onTime
+                      ? Palette.green
+                      : state == PrayerState.madeUp
+                      ? Palette.amber
+                      : muted,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
                   prayer.label,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                Text(
-                  '${formatTime(times.startOf(prayer))} · ${window == PrayerWindow.before
-                      ? 'لسه ما جاش وقتها'
-                      : window == PrayerWindow.current
-                      ? 'وقتها دلوقتي'
-                      : 'وقتها عدى'}',
+              ),
+              Text(
+                formatTime(times.startOf(prayer)),
+                style: TextStyle(
+                  fontFamily: 'PlexArabic',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: muted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              _MosqueButton(
+                selected: inMosque,
+                onTap: !inMosque && locked
+                    ? null
+                    : () => store.toggleMosque(prayer),
+              ),
+              const SizedBox(width: 6),
+              StateChip(
+                label: 'في وقتها',
+                selected: state == PrayerState.onTime,
+                color: Palette.green,
+                soft: Palette.greenSoft,
+                onTap:
+                    state == PrayerState.onTime ||
+                        window == PrayerWindow.current
+                    ? () => store.toggleOnTime(prayer)
+                    : null,
+              ),
+              const SizedBox(width: 6),
+              StateChip(
+                label: 'قضاء',
+                selected: state == PrayerState.madeUp,
+                color: Palette.amber,
+                soft: Palette.amberSoft,
+                onTap: state == PrayerState.madeUp || window == PrayerWindow.after
+                    ? () => store.markMadeUp(prayer)
+                    : null,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  hint,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'صليتها في الجامع',
-            onPressed: !inMosque && window == PrayerWindow.before
-                ? null
-                : () => store.toggleMosque(prayer),
-            icon: Icon(
-              Icons.mosque_outlined,
-              size: 19,
-              color: inMosque
-                  ? Palette.brand
-                  : (dark ? Palette.darkMuted : Palette.muted),
-            ),
-          ),
-          StateChip(
-            label: 'في وقتها',
-            selected: state == PrayerState.onTime,
-            color: Palette.green,
-            soft: Palette.greenSoft,
-            onTap: state == PrayerState.onTime || window == PrayerWindow.current
-                ? () => store.toggleOnTime(prayer)
-                : null,
-          ),
-          const SizedBox(width: 6),
-          StateChip(
-            label: 'قضاء',
-            selected: state == PrayerState.madeUp,
-            color: Palette.amber,
-            soft: Palette.amberSoft,
-            onTap: state == PrayerState.madeUp || window == PrayerWindow.after
-                ? () => store.markMadeUp(prayer)
-                : null,
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The mosque mark: a compact, tappable icon that greys out when the prayer's
+/// time has not come yet.
+class _MosqueButton extends StatelessWidget {
+  const _MosqueButton({required this.selected, required this.onTap});
+
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Tooltip(
+      message: selected ? 'صليتها في الجامع' : 'صلّيتها في الجامع',
+      child: Opacity(
+        opacity: onTap == null && !selected ? 0.3 : 1,
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: 'صليتها في الجامع',
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: selected
+                    ? Palette.brandSoft
+                    : (dark ? Palette.darkSurface : Palette.surface),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: selected
+                      ? Palette.brand
+                      : (dark ? Palette.darkLine : Palette.line),
+                ),
+              ),
+              child: Icon(
+                Icons.mosque_outlined,
+                size: 18,
+                color: selected
+                    ? Palette.brand
+                    : (dark ? Palette.darkMuted : Palette.muted),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
