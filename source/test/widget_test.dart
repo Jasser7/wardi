@@ -224,6 +224,42 @@ void main() {
     expect(find.text('ابدأ سلسلة'), findsOneWidget);
   });
 
+  testWidgets('the date is written in both calendars', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('السبت 19 ديسمبر 2026'), findsOneWidget);
+    expect(find.text('10 رجب 1448 هـ'), findsOneWidget);
+  });
+
+  testWidgets('the salawat target is written once', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('فاضل 200'), findsOneWidget);
+    expect(find.text('من 200'), findsNothing);
+  });
+
+  testWidgets('the khatma card stays slim until a plan starts', (tester) async {
+    final store = await pumpApp(tester);
+    final card = find.byKey(const Key('khatma-card'));
+    final slim = tester.getSize(card).height;
+    expect(slim, lessThan(110));
+    expect(find.text('افتح المصحف'), findsNothing);
+    await tester.tap(find.text('ابدأ ختمة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ابدأ'));
+    await tester.pumpAndSettle();
+    expect(store.data.hasPlan, isTrue);
+    expect(tester.getSize(card).height, greaterThan(slim + 80));
+  });
+
+  testWidgets('the counter buttons and the app bar icons have tooltips', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.byTooltip('رجّع العدّاد لصفر'), findsOneWidget);
+    expect(find.byTooltip('تراجع عن آخر إضافة'), findsOneWidget);
+    expect(find.byTooltip('الإعدادات'), findsOneWidget);
+    expect(find.byTooltip('ليلي'), findsOneWidget);
+  });
+
   testWidgets('the today list leaves room for the navigation bar', (
     tester,
   ) async {
