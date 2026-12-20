@@ -8,7 +8,7 @@ import 'package:wardi/main.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final today = DateTime(2026, 12, 19);
+  final today = DateTime(2026, 12, 19, 5, 30);
 
   Future<WardiStore> pumpApp(WidgetTester tester) async {
     // A tall viewport so every panel on a screen is built and tappable.

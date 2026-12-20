@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/prayer_times.dart';
 import '../../core/theme.dart';
 import '../../data/store.dart';
 import '../dialogs.dart';
@@ -33,6 +34,34 @@ class SettingsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                 children: [
+                  const SectionLabel('مدينة مواقيت الصلاة'),
+                  Panel(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'المواقيت بتتحسب فلكيًا بدون نت بطريقة مصر.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                        DropdownButton<String>(
+                          value: cityByKey(data.cityKey).key,
+                          underline: const SizedBox.shrink(),
+                          items: [
+                            for (final city in egyptCities)
+                              DropdownMenuItem(
+                                value: city.key,
+                                child: Text(city.label),
+                              ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) store.setCity(value);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   const SectionLabel('هدف الصلاة على النبي'),
                   Panel(
                     child: Column(
@@ -277,7 +306,7 @@ class SettingsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'وردي · 1.2.0',
+                          'وردي · 1.3.0',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 2),

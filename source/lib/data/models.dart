@@ -76,6 +76,7 @@ class WardiData {
     this.onboardingSeen = false,
     Map<String, List<String>>? mosquePrayers,
     Map<String, String>? challengeStarts,
+    this.cityKey = 'cairo',
   }) : prayers = prayers ?? <String, Map<String, String>>{},
        salawat = salawat ?? <String, int>{},
        pagesByDay = pagesByDay ?? <String, int>{},
@@ -104,11 +105,16 @@ class WardiData {
   bool onboardingSeen;
   final Map<String, List<String>> mosquePrayers;
   final Map<String, String> challengeStarts;
+  String cityKey;
 
   bool inMosque(String day, Prayer prayer) =>
       mosquePrayers[day]?.contains(prayer.key) ?? false;
   bool anyMosque(String day) => (mosquePrayers[day] ?? const []).isNotEmpty;
-  void toggleMosque(String day, Prayer prayer) {
+  void toggleMosque(
+    String day,
+    Prayer prayer, {
+    PrayerState state = PrayerState.onTime,
+  }) {
     final list = mosquePrayers.putIfAbsent(day, () => <String>[]);
     if (list.contains(prayer.key)) {
       list.remove(prayer.key);
@@ -116,7 +122,7 @@ class WardiData {
     } else {
       list.add(prayer.key);
       if (stateOn(day, prayer) == null) {
-        setState(day, prayer, PrayerState.onTime);
+        setState(day, prayer, state);
       }
       _touch(day);
     }
@@ -213,6 +219,7 @@ class WardiData {
     'onboardingSeen': onboardingSeen,
     'mosquePrayers': mosquePrayers,
     'challengeStarts': challengeStarts,
+    'cityKey': cityKey,
   };
 
   static WardiData fromJson(Map<String, dynamic> json) {
@@ -248,6 +255,7 @@ class WardiData {
           (json['firstDay'] != null || prayers.isNotEmpty),
       mosquePrayers: _stringListMap(json['mosquePrayers']),
       challengeStarts: _stringMap(json['challengeStarts']),
+      cityKey: json['cityKey'] as String? ?? 'cairo',
     );
   }
 

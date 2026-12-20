@@ -164,6 +164,27 @@ class KhatmaStatus {
   int get percent => totalPages == 0
       ? 0
       : ((pagesRead * 100) / totalPages).round().clamp(0, 100);
+
+  /// Exact progress for rings/bars, so a few pages still show movement.
+  double get percentFraction =>
+      totalPages == 0 ? 0 : (pagesRead / totalPages).clamp(0, 1).toDouble();
+
+  /// Human label that never hides real progress behind rounding:
+  /// 3 of 604 pages is 0.5%, not 0%.
+  String get percentLabel {
+    if (totalPages == 0 || pagesRead <= 0) return '0%';
+    final value = pagesRead * 100 / totalPages;
+    if (value < 1) return '${value.toStringAsFixed(1)}%';
+    return '$percent%';
+  }
+
+  /// Header for today's wird. Once today's portion is finished this says so,
+  /// instead of the confusing «ورد النهاردة 0 صفحة».
+  String get todayWirdTitle => done
+      ? 'الختمة خلصت'
+      : portionLeftToday == 0
+      ? 'خلصت ورد النهاردة ✓'
+      : 'فاضل من ورد النهاردة $portionLeftToday صفحة';
 }
 
 KhatmaStatus khatmaStatus(WardiData data, DateTime today) {

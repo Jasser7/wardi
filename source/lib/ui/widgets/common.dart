@@ -171,51 +171,54 @@ class StateChip extends StatelessWidget {
   final bool selected;
   final Color color;
   final Color soft;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            color: selected
-                ? color
-                : (dark ? Palette.darkSurface : Palette.surface),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
+    return Opacity(
+      opacity: onTap == null && !selected ? 0.38 : 1,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            decoration: BoxDecoration(
               color: selected
                   ? color
-                  : (dark ? Palette.darkLine : Palette.line),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (selected) ...[
-                Icon(Icons.check, size: 12, color: Colors.white),
-                const SizedBox(width: 3),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'PlexArabic',
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: selected
-                      ? Colors.white
-                      : (dark ? Palette.darkMuted : Palette.muted),
-                ),
+                  : (dark ? Palette.darkSurface : Palette.surface),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected
+                    ? color
+                    : (dark ? Palette.darkLine : Palette.line),
               ),
-            ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selected) ...[
+                  Icon(Icons.check, size: 12, color: Colors.white),
+                  const SizedBox(width: 3),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'PlexArabic',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: selected
+                        ? Colors.white
+                        : (dark ? Palette.darkMuted : Palette.muted),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

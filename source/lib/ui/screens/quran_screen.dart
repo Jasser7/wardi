@@ -77,7 +77,7 @@ class QuranScreen extends StatelessWidget {
               Row(
                 children: [
                   ProgressRing(
-                    value: status.percent / 100,
+                    value: status.percentFraction,
                     size: 92,
                     color: Palette.brand,
                     track: dark ? Palette.darkLine : Palette.brandSoft,
@@ -85,7 +85,7 @@ class QuranScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${status.percent}%',
+                          status.percentLabel,
                           style: const TextStyle(
                             fontFamily: 'PlexArabic',
                             fontSize: 19,
@@ -106,9 +106,7 @@ class QuranScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          status.done
-                              ? 'الختمة خلصت'
-                              : 'ورد النهاردة ${status.portionLeftToday} صفحة',
+                          status.todayWirdTitle,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 3),
@@ -148,7 +146,7 @@ class QuranScreen extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: LinearProgressIndicator(
-                  value: status.percent / 100,
+                  value: status.percentFraction,
                   minHeight: 8,
                   backgroundColor: dark ? Palette.darkLine : Palette.line,
                   valueColor: const AlwaysStoppedAnimation(Palette.brand),

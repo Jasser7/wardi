@@ -181,6 +181,21 @@ void main() {
       expect(status.portionLeftToday, 0);
     });
 
+    test(
+      'small progress is not rounded away and finished wird is labelled',
+      () {
+        final data = dataWith();
+        data.startPlan(startDay: dayKey(today), days: 365, pages: 604);
+        data.addPages(dayKey(today), 3);
+        final status = khatmaStatus(data, today);
+        expect(status.portionToday, 2);
+        expect(status.portionLeftToday, 0);
+        expect(status.percentLabel, '0.5%');
+        expect(status.percentFraction, closeTo(3 / 604, 0.0001));
+        expect(status.todayWirdTitle, 'خلصت ورد النهاردة ✓');
+      },
+    );
+
     test('finishing the plan clamps at 100 percent and asks for nothing', () {
       final data = dataWith();
       data.startPlan(startDay: dayKey(today), days: 30, pages: 604);

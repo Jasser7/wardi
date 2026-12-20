@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/dates.dart';
+import '../core/prayer_times.dart';
 import '../core/worship.dart' as worship;
 import 'models.dart';
 
@@ -15,6 +16,8 @@ class WardiStore extends ChangeNotifier {
 
   WardiData _data = WardiData.empty();
   bool _loaded = false;
+  bool _liveClock = false;
+  bool get liveClock => _liveClock;
   DateTime _today = DateTime.now();
   int? _lastSalawat;
   int? _lastPages;
@@ -28,6 +31,7 @@ class WardiStore extends ChangeNotifier {
   String get todayKey => dayKey(_today);
 
   Future<void> load({DateTime? now}) async {
+    _liveClock = now == null;
     _today = now ?? DateTime.now();
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(storageKey);
@@ -64,10 +68,19 @@ class WardiStore extends ChangeNotifier {
   /// Keeps the day current if the app stayed open across midnight.
   void refreshToday({DateTime? now}) {
     final next = now ?? DateTime.now();
-    if (dayKey(next) != dayKey(_today)) {
+    if (next.difference(_today).inMinutes != 0) {
       _today = next;
       notifyListeners();
     }
+  }
+
+  DayPrayerTimes get prayerTimes =>
+      prayerTimesFor(_today, cityByKey(_data.cityKey));
+  PrayerWindow windowFor(Prayer prayer) => prayerTimes.window(prayer, _today);
+
+  Future<void> setCity(String key) async {
+    _data.cityKey = cityByKey(key).key;
+    await _save();
   }
 
   // ---------------------------------------------------------------- prayers
@@ -84,6 +97,12 @@ class WardiStore extends ChangeNotifier {
   Future<void> toggleOnTime(Prayer prayer, {String? day}) async {
     final key = day ?? todayKey;
     final current = _data.stateOn(key, prayer);
+    // «في وقتها» only inside the prayer's window today; clearing is allowed.
+    if (key == todayKey &&
+        current != PrayerState.onTime &&
+        windowFor(prayer) != PrayerWindow.current) {
+      return;
+    }
     await setPrayer(
       prayer,
       current == PrayerState.onTime ? null : PrayerState.onTime,
@@ -94,6 +113,11 @@ class WardiStore extends ChangeNotifier {
   Future<void> markMadeUp(Prayer prayer, {String? day}) async {
     final key = day ?? todayKey;
     final current = _data.stateOn(key, prayer);
+    if (key == todayKey &&
+        current != PrayerState.madeUp &&
+        windowFor(prayer) != PrayerWindow.after) {
+      return;
+    }
     await setPrayer(
       prayer,
       current == PrayerState.madeUp ? null : PrayerState.madeUp,
@@ -174,7 +198,19 @@ class WardiStore extends ChangeNotifier {
   // ------------------------------------------------------------------- misc
 
   Future<void> toggleMosque(Prayer prayer) async {
-    _data.toggleMosque(todayKey, prayer);
+    final window = windowFor(prayer);
+    // Before its time a prayer cannot be marked at all; turning mosque off
+    // is always allowed so mistakes can be corrected.
+    if (!_data.inMosque(todayKey, prayer) && window == PrayerWindow.before) {
+      return;
+    }
+    _data.toggleMosque(
+      todayKey,
+      prayer,
+      state: window == PrayerWindow.after
+          ? PrayerState.madeUp
+          : PrayerState.onTime,
+    );
     await _save();
   }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/store.dart';
@@ -19,6 +21,24 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.store.liveClock) {
+      _timer = Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => widget.store.refreshToday(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   static const _titles = ['وردي', 'الختمة', 'التحديات', 'القضاء', 'إحصائيات'];
 

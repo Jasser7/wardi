@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/dates.dart';
+import '../../core/prayer_times.dart';
 import '../../core/theme.dart';
 import '../../core/worship.dart';
 import '../../data/models.dart';
@@ -71,6 +72,41 @@ class TodayScreen extends StatelessWidget {
                       icon: Icons.favorite_outline,
                     ),
                 ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const SectionLabel('مواقيت الصلاة'),
+        Panel(
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _nextPrayerText(store),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'حساب فلكي بدون نت · طريقة مصر · الشروق ${formatTime(store.prayerTimes.sunrise)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              DropdownButton<String>(
+                value: cityByKey(data.cityKey).key,
+                underline: const SizedBox.shrink(),
+                items: [
+                  for (final city in egyptCities)
+                    DropdownMenuItem(value: city.key, child: Text(city.label)),
+                ],
+                onChanged: (value) {
+                  if (value != null) store.setCity(value);
+                },
               ),
             ],
           ),
@@ -186,6 +222,20 @@ class TodayScreen extends StatelessWidget {
   }
 }
 
+String _nextPrayerText(WardiStore store) {
+  final times = store.prayerTimes;
+  for (final prayer in allPrayers) {
+    final window = store.windowFor(prayer);
+    if (window == PrayerWindow.current) {
+      return '${prayer.label} دلوقتي · ${formatTime(times.startOf(prayer))}';
+    }
+    if (window == PrayerWindow.before) {
+      return 'الصلاة الجاية ${prayer.label} · ${formatTime(times.startOf(prayer))}';
+    }
+  }
+  return 'الفجر بكرة · ${formatTime(times.nextFajr)}';
+}
+
 class _PrayerRow extends StatelessWidget {
   const _PrayerRow({
     required this.store,
@@ -201,6 +251,9 @@ class _PrayerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = store.data.stateOn(day, prayer);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final times = store.prayerTimes;
+    final window = store.windowFor(prayer);
+    final inMosque = store.data.inMosque(day, prayer);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -239,17 +292,26 @@ class _PrayerRow extends StatelessWidget {
                   prayer.label,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                Text(prayer.hint, style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  '${formatTime(times.startOf(prayer))} · ${window == PrayerWindow.before
+                      ? 'لسه ما جاش وقتها'
+                      : window == PrayerWindow.current
+                      ? 'وقتها دلوقتي'
+                      : 'وقتها عدى'}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ),
           ),
           IconButton(
             tooltip: 'صليتها في الجامع',
-            onPressed: () => store.toggleMosque(prayer),
+            onPressed: !inMosque && window == PrayerWindow.before
+                ? null
+                : () => store.toggleMosque(prayer),
             icon: Icon(
               Icons.mosque_outlined,
               size: 19,
-              color: store.data.inMosque(day, prayer)
+              color: inMosque
                   ? Palette.brand
                   : (dark ? Palette.darkMuted : Palette.muted),
             ),
@@ -259,7 +321,9 @@ class _PrayerRow extends StatelessWidget {
             selected: state == PrayerState.onTime,
             color: Palette.green,
             soft: Palette.greenSoft,
-            onTap: () => store.toggleOnTime(prayer),
+            onTap: state == PrayerState.onTime || window == PrayerWindow.current
+                ? () => store.toggleOnTime(prayer)
+                : null,
           ),
           const SizedBox(width: 6),
           StateChip(
@@ -267,7 +331,9 @@ class _PrayerRow extends StatelessWidget {
             selected: state == PrayerState.madeUp,
             color: Palette.amber,
             soft: Palette.amberSoft,
-            onTap: () => store.markMadeUp(prayer),
+            onTap: state == PrayerState.madeUp || window == PrayerWindow.after
+                ? () => store.markMadeUp(prayer)
+                : null,
           ),
         ],
       ),
@@ -339,7 +405,7 @@ class _KhatmaToday extends StatelessWidget {
                 status.done
                     ? 'خلصت الختمة، تقبّل الله.'
                     : status.started
-                    ? 'ورد النهاردة ${status.portionLeftToday} صفحة'
+                    ? status.todayWirdTitle
                     : 'الخطة بتبدأ ${shortDate(parseDayKey(store.data.planStartDay!))}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
@@ -362,7 +428,7 @@ class _KhatmaToday extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: LinearProgressIndicator(
-            value: status.percent / 100,
+            value: status.percentFraction,
             minHeight: 8,
             backgroundColor: dark ? Palette.darkLine : Palette.line,
             valueColor: const AlwaysStoppedAnimation(Palette.brand),

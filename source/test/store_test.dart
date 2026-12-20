@@ -8,7 +8,7 @@ import 'package:wardi/data/store.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final today = DateTime(2026, 12, 19);
+  final today = DateTime(2026, 12, 19, 5, 30);
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -39,10 +39,10 @@ void main() {
   test('tapping a state twice clears it', () async {
     final store = WardiStore();
     await store.load(now: today);
-    await store.toggleOnTime(Prayer.asr);
-    expect(store.data.stateOn(store.todayKey, Prayer.asr), PrayerState.onTime);
-    await store.toggleOnTime(Prayer.asr);
-    expect(store.data.stateOn(store.todayKey, Prayer.asr), isNull);
+    await store.toggleOnTime(Prayer.fajr);
+    expect(store.data.stateOn(store.todayKey, Prayer.fajr), PrayerState.onTime);
+    await store.toggleOnTime(Prayer.fajr);
+    expect(store.data.stateOn(store.todayKey, Prayer.fajr), isNull);
   });
 
   test('marking a past day as made up lowers the debt', () async {
@@ -85,7 +85,7 @@ void main() {
   test('resetting clears the log and keeps today as the first day', () async {
     final store = WardiStore();
     await store.load(now: today);
-    await store.toggleOnTime(Prayer.maghrib);
+    await store.toggleOnTime(Prayer.fajr);
     await store.resetEverything();
     expect(store.data.prayers, isEmpty);
     expect(store.data.firstDay, '2026-12-19');
