@@ -177,7 +177,7 @@ class StateChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Opacity(
-      opacity: onTap == null && !selected ? 0.38 : 1,
+      opacity: onTap == null && !selected ? 0.3 : 1,
       child: Semantics(
         button: true,
         selected: selected,
