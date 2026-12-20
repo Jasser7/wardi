@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/dates.dart';
+import '../../core/hijri.dart';
 import '../../core/prayer_times.dart';
 import '../../core/theme.dart';
 import '../../core/worship.dart';
@@ -40,6 +41,11 @@ class TodayScreen extends StatelessWidget {
               Text(
                 arabicDate(store.today),
                 style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                hijriLabel(store.today),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 3),
               Text(
@@ -162,15 +168,18 @@ class TodayScreen extends StatelessWidget {
                       '$salawat',
                       style: const TextStyle(
                         fontFamily: 'PlexArabic',
-                        fontSize: 22,
+                        fontSize: 24,
                         fontWeight: FontWeight.w700,
                         color: Palette.gold,
                       ),
                     ),
-                    Text(
-                      salawat > target ? 'الهدف $target ✓' : 'من $target',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    // The target is written once, in the line beside the ring,
+                    // so the same number never sits in two places.
+                    if (salawat > target)
+                      Text(
+                        'الهدف $target ✓',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                   ],
                 ),
               ),
@@ -200,10 +209,12 @@ class TodayScreen extends StatelessWidget {
                         for (final amount in const [1, 10, 25, 50, 100])
                           _QuickAdd(
                             label: '+$amount',
+                            hint: 'زوّد $amount',
                             onTap: () => store.addSalawat(amount),
                           ),
                         _QuickAdd(
                           label: 'تراجع',
+                          hint: 'تراجع عن آخر إضافة',
                           muted: true,
                           onTap: store.canUndoSalawat
                               ? () => store.undoSalawat()
@@ -211,6 +222,7 @@ class TodayScreen extends StatelessWidget {
                         ),
                         _QuickAdd(
                           label: '−1',
+                          hint: 'أنقص واحد',
                           muted: true,
                           onTap: salawat == 0
                               ? null
@@ -218,6 +230,7 @@ class TodayScreen extends StatelessWidget {
                         ),
                         _QuickAdd(
                           label: 'تصفير',
+                          hint: 'رجّع العدّاد لصفر',
                           muted: true,
                           onTap: salawat == 0
                               ? null
@@ -234,6 +247,10 @@ class TodayScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const SectionLabel('ورد القرآن'),
         Panel(
+          key: const Key('khatma-card'),
+          padding: khatma.active
+              ? const EdgeInsets.all(14)
+              : const EdgeInsets.fromLTRB(14, 10, 14, 10),
           child: khatma.active
               ? _KhatmaToday(store: store, status: khatma)
               : _NoPlan(store: store),
@@ -439,11 +456,15 @@ class _QuickAdd extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.muted = false,
+    this.hint,
   });
 
   final String label;
   final VoidCallback? onTap;
   final bool muted;
+
+  /// What the button does, spelled out on hover or long-press.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -451,27 +472,30 @@ class _QuickAdd extends StatelessWidget {
     final color = muted
         ? (dark ? Palette.darkMuted : Palette.muted)
         : Palette.gold;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: muted
-              ? (dark ? Palette.darkSurface : Palette.surface)
-              : (dark
-                    ? Palette.gold.withValues(alpha: 0.16)
-                    : Palette.goldSoft),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: dark ? Palette.darkLine : Palette.line),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'PlexArabic',
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: color,
+    return Tooltip(
+      message: hint ?? label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: muted
+                ? (dark ? Palette.darkSurface : Palette.surface)
+                : (dark
+                      ? Palette.gold.withValues(alpha: 0.16)
+                      : Palette.goldSoft),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: dark ? Palette.darkLine : Palette.line),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'PlexArabic',
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
           ),
         ),
       ),
@@ -602,6 +626,9 @@ class _KhatmaToday extends StatelessWidget {
   }
 }
 
+/// A plan that has not started yet takes one slim line: it says what the
+/// feature does and offers the one button that turns it on, without taking the
+/// biggest card on the screen while it is empty.
 class _NoPlan extends StatelessWidget {
   const _NoPlan({required this.store});
 
@@ -609,38 +636,39 @@ class _NoPlan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
       children: [
-        Text('مفيش ختمة شغالة', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 2),
-        Text(
-          'حدّد كام يوم عايز تختم فيهم، والتطبيق يقسّملك الصفحات ويظبطلك الورد كل يوم.',
-          style: Theme.of(context).textTheme.bodySmall,
+        Icon(
+          Icons.menu_book_outlined,
+          size: 18,
+          color: dark ? Palette.darkMuted : Palette.muted,
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            FilledButton(
-              onPressed: () async {
-                final plan = await showPlanDialog(context);
-                if (plan != null) {
-                  await store.startPlan(days: plan.days, pages: plan.pages);
-                }
-              },
-              child: const Text('ابدأ ختمة'),
-            ),
-            const SizedBox(width: 8),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => QuranReaderScreen(store: store),
-                ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'مفيش ختمة شغالة',
+                style: Theme.of(context).textTheme.titleSmall,
               ),
-              icon: const Icon(Icons.menu_book_outlined, size: 18),
-              label: const Text('افتح المصحف'),
-            ),
-          ],
+              Text(
+                'حدّد كام يوم عايز تختم فيهم.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        FilledButton(
+          onPressed: () async {
+            final plan = await showPlanDialog(context);
+            if (plan != null) {
+              await store.startPlan(days: plan.days, pages: plan.pages);
+            }
+          },
+          child: const Text('ابدأ ختمة'),
         ),
       ],
     );
