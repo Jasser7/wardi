@@ -184,10 +184,14 @@ void main() {
     final onTime = find.widgetWithText(StateChip, 'في وقتها');
     final madeUp = find.widgetWithText(StateChip, 'قضاء');
     expect(onTime, findsNWidgets(allPrayers.length));
-    expect(tester.widget<StateChip>(onTime.at(4)).onTap, isNull);
-    expect(tester.widget<StateChip>(madeUp.at(4)).onTap, isNull);
-    await tester.tap(onTime.at(4), warnIfMissed: false);
-    await tester.tap(madeUp.at(4), warnIfMissed: false);
+    // A locked chip still takes the tap, so it can say why it is out of reach,
+    // but tapping it records nothing.
+    expect(tester.widget<StateChip>(onTime.at(4)).locked, isTrue);
+    expect(tester.widget<StateChip>(madeUp.at(4)).locked, isTrue);
+    await tester.tap(onTime.at(4));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('لسه ما جاش وقت العشاء'), findsOneWidget);
+    await tester.tap(madeUp.at(4));
     await tester.pumpAndSettle();
     expect(store.data.stateOn(store.todayKey, Prayer.isha), isNull);
     expect(store.data.prayers, isEmpty);
@@ -250,14 +254,51 @@ void main() {
     expect(tester.getSize(card).height, greaterThan(slim + 80));
   });
 
-  testWidgets('the counter buttons and the app bar icons have tooltips', (
+  testWidgets('the app bar icons keep their labels', (tester) async {
+    await pumpApp(tester);
+    expect(find.byTooltip('الإعدادات'), findsOneWidget);
+    expect(find.byTooltip('ليلي'), findsOneWidget);
+  });
+
+  testWidgets('the counter buttons sit in two even rows', (tester) async {
+    await pumpApp(tester);
+    const top = ['+1', '+10', '+25', '+50'];
+    const bottom = ['+100', '−1', 'تراجع', 'تصفير'];
+    Rect button(String label) => tester.getRect(
+      find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first,
+    );
+    final rects = {
+      for (final label in [...top, ...bottom]) label: button(label),
+    };
+    // Every button of a row shares one line.
+    for (final row in [top, bottom]) {
+      final y = rects[row.first]!.center.dy;
+      for (final label in row) {
+        expect(rects[label]!.center.dy, closeTo(y, 0.5), reason: label);
+        expect(rects[label]!.width, closeTo(rects[row.first]!.width, 0.5));
+      }
+    }
+    // The two rows are separate lines, and nothing is left on a row alone.
+    expect(rects['+1']!.center.dy, isNot(closeTo(rects['+100']!.center.dy, 1)));
+    expect(rects['تراجع']!.center.dy, closeTo(rects['تصفير']!.center.dy, 0.5));
+  });
+
+  testWidgets('a locked prayer says why when it is tapped', (tester) async {
+    await pumpApp(tester);
+    expect(find.byIcon(Icons.lock_outline), findsWidgets);
+    // At 5:30 in the morning the last prayer of the day has not come yet.
+    await tester.tap(find.text('قضاء').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('لسه ما جاش وقت العشاء'), findsOneWidget);
+  });
+
+  testWidgets('the times card keeps one short line under the next prayer', (
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.byTooltip('رجّع العدّاد لصفر'), findsOneWidget);
-    expect(find.byTooltip('تراجع عن آخر إضافة'), findsOneWidget);
-    expect(find.byTooltip('الإعدادات'), findsOneWidget);
-    expect(find.byTooltip('ليلي'), findsOneWidget);
+    expect(find.textContaining('الشروق'), findsOneWidget);
+    expect(find.textContaining('حساب فلكي بدون نت · طريقة مصر'), findsNothing);
   });
 
   testWidgets('the today list leaves room for the navigation bar', (
