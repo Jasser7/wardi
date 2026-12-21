@@ -132,8 +132,17 @@ class TodayScreen extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'حساب فلكي بدون نت · طريقة مصر · الشروق ${formatTime(store.prayerTimes.sunrise)}',
+                'الشروق ${formatTime(store.prayerTimes.sunrise)} · طريقة مصر',
                 style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 1),
+              Text(
+                'حساب فلكي بدون نت',
+                style: TextStyle(
+                  fontFamily: 'PlexArabic',
+                  fontSize: 10,
+                  color: dark ? Palette.darkMuted : Palette.muted,
+                ),
               ),
             ],
           ),
@@ -154,92 +163,118 @@ class TodayScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const SectionLabel('الصلاة على النبي'),
         Panel(
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProgressRing(
-                value: target == 0 ? 0 : salawat / target,
-                size: 104,
-                color: Palette.gold,
-                track: dark ? Palette.darkLine : Palette.goldSoft,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$salawat',
-                      style: const TextStyle(
-                        fontFamily: 'PlexArabic',
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        color: Palette.gold,
-                      ),
-                    ),
-                    // The target is written once, in the line beside the ring,
-                    // so the same number never sits in two places.
-                    if (salawat > target)
-                      Text(
-                        'الهدف $target ✓',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      salawat > target
-                          ? 'عدّيت هدفك بـ${salawat - target} — تقبّل الله'
-                          : salawat == target
-                          ? 'خلصت وردك النهاردة'
-                          : 'فاضل ${target - salawat}',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'عدّاد بسيط، مش لازم تسجّل كل مرة لوحدها.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+              Row(
+                children: [
+                  ProgressRing(
+                    value: target == 0 ? 0 : salawat / target,
+                    size: 104,
+                    color: Palette.gold,
+                    track: dark ? Palette.darkLine : Palette.goldSoft,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (final amount in const [1, 10, 25, 50, 100])
-                          _QuickAdd(
-                            label: '+$amount',
-                            hint: 'زوّد $amount',
-                            onTap: () => store.addSalawat(amount),
+                        Text(
+                          '$salawat',
+                          style: const TextStyle(
+                            fontFamily: 'PlexArabic',
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: Palette.gold,
                           ),
-                        _QuickAdd(
-                          label: 'تراجع',
-                          hint: 'تراجع عن آخر إضافة',
-                          muted: true,
-                          onTap: store.canUndoSalawat
-                              ? () => store.undoSalawat()
-                              : null,
                         ),
-                        _QuickAdd(
-                          label: '−1',
-                          hint: 'أنقص واحد',
-                          muted: true,
-                          onTap: salawat == 0
-                              ? null
-                              : () => store.addSalawat(-1),
+                        // The target is written once, in the line beside the
+                        // ring, so the same number never sits in two places.
+                        if (salawat > target)
+                          Text(
+                            'الهدف $target ✓',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          salawat > target
+                              ? 'عدّيت هدفك بـ${salawat - target} — تقبّل الله'
+                              : salawat == target
+                              ? 'خلصت وردك النهاردة'
+                              : 'فاضل ${target - salawat}',
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        _QuickAdd(
-                          label: 'تصفير',
-                          hint: 'رجّع العدّاد لصفر',
-                          muted: true,
-                          onTap: salawat == 0
-                              ? null
-                              : () => store.resetSalawat(),
+                        const SizedBox(height: 2),
+                        Text(
+                          'عدّاد بسيط، مش لازم تسجّل كل مرة لوحدها.',
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
                     ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // The buttons take the card's whole width, in two even rows of
+              // four: the additions on top, then the big addition beside the
+              // three that take the count back. Nothing sits alone on a row.
+              Row(
+                children: [
+                  for (final amount in const [1, 10, 25, 50]) ...[
+                    if (amount != 1) const SizedBox(width: 6),
+                    Expanded(
+                      child: _QuickAdd(
+                        label: '+$amount',
+                        onTap: () => store.addSalawat(amount),
+                      ),
+                    ),
                   ],
-                ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickAdd(
+                      label: '+100',
+                      onTap: () => store.addSalawat(100),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _QuickAdd(
+                      label: '−1',
+                      muted: true,
+                      onTap: salawat == 0
+                          ? null
+                          : () => store.addSalawat(-1),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _QuickAdd(
+                      label: 'تراجع',
+                      muted: true,
+                      onTap: store.canUndoSalawat
+                          ? () => store.undoSalawat()
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _QuickAdd(
+                      label: 'تصفير',
+                      muted: true,
+                      onTap: salawat == 0
+                          ? null
+                          : () => store.resetSalawat(),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -301,6 +336,18 @@ class _PrayerRow extends StatelessWidget {
         : window == PrayerWindow.current
         ? 'وقتها دلوقتي'
         : 'وقتها عدى';
+    // Tapping something out of reach says why, in a line that stays long
+    // enough to read on a phone, instead of a tooltip or a dead tap.
+    void explain(String message) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        );
+    }
+
+    final lockedLine =
+        'لسه ما جاش وقت ${prayer.label} — يبدأ ${formatTime(times.startOf(prayer))}';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -354,10 +401,10 @@ class _PrayerRow extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              _MosqueButton(
+              _MosqueChip(
                 selected: inMosque,
                 onTap: !inMosque && locked
-                    ? null
+                    ? () => explain(lockedLine)
                     : () => store.toggleMosque(prayer),
               ),
               const SizedBox(width: 6),
@@ -366,10 +413,13 @@ class _PrayerRow extends StatelessWidget {
                 selected: state == PrayerState.onTime,
                 color: Palette.green,
                 soft: Palette.greenSoft,
+                locked: locked && state != PrayerState.onTime,
                 onTap:
                     state == PrayerState.onTime ||
                         window == PrayerWindow.current
                     ? () => store.toggleOnTime(prayer)
+                    : locked
+                    ? () => explain(lockedLine)
                     : null,
               ),
               const SizedBox(width: 6),
@@ -378,8 +428,15 @@ class _PrayerRow extends StatelessWidget {
                 selected: state == PrayerState.madeUp,
                 color: Palette.amber,
                 soft: Palette.amberSoft,
+                locked: locked && state != PrayerState.madeUp,
                 onTap: state == PrayerState.madeUp || window == PrayerWindow.after
                     ? () => store.markMadeUp(prayer)
+                    : locked
+                    ? () => explain(lockedLine)
+                    : window == PrayerWindow.current
+                    ? () => explain(
+                        'القضاء بعد ما يعدي وقت ${prayer.label}',
+                      )
                     : null,
               ),
               const SizedBox(width: 8),
@@ -400,10 +457,10 @@ class _PrayerRow extends StatelessWidget {
   }
 }
 
-/// The mosque mark: a compact, tappable icon that greys out when the prayer's
-/// time has not come yet.
-class _MosqueButton extends StatelessWidget {
-  const _MosqueButton({required this.selected, required this.onTap});
+/// The mosque mark, with its name written next to the icon so the meaning is
+/// on screen instead of waiting in a tooltip a phone never shows.
+class _MosqueChip extends StatelessWidget {
+  const _MosqueChip({required this.selected, required this.onTap});
 
   final bool selected;
   final VoidCallback? onTap;
@@ -411,39 +468,47 @@ class _MosqueButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Tooltip(
-      message: selected ? 'صليتها في الجامع' : 'صلّيتها في الجامع',
-      child: Opacity(
-        opacity: onTap == null && !selected ? 0.3 : 1,
-        child: Semantics(
-          button: true,
-          selected: selected,
-          label: 'صليتها في الجامع',
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: selected
-                    ? Palette.brandSoft
-                    : (dark ? Palette.darkSurface : Palette.surface),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: selected
-                      ? Palette.brand
-                      : (dark ? Palette.darkLine : Palette.line),
+    final idle = dark ? Palette.darkMuted : Palette.muted;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'صليتها في الجامع',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected
+                ? Palette.brandSoft
+                : (dark ? Palette.darkSurface : Palette.surface),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected
+                  ? Palette.brand
+                  : (dark ? Palette.darkLine : Palette.line),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.mosque_outlined,
+                size: 13,
+                color: selected ? Palette.brand : idle,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'جامع',
+                style: TextStyle(
+                  fontFamily: 'PlexArabic',
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? Palette.brand : idle,
                 ),
               ),
-              child: Icon(
-                Icons.mosque_outlined,
-                size: 18,
-                color: selected
-                    ? Palette.brand
-                    : (dark ? Palette.darkMuted : Palette.muted),
-              ),
-            ),
+            ],
           ),
         ),
       ),
@@ -456,15 +521,11 @@ class _QuickAdd extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.muted = false,
-    this.hint,
   });
 
   final String label;
   final VoidCallback? onTap;
   final bool muted;
-
-  /// What the button does, spelled out on hover or long-press.
-  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -472,29 +533,39 @@ class _QuickAdd extends StatelessWidget {
     final color = muted
         ? (dark ? Palette.darkMuted : Palette.muted)
         : Palette.gold;
-    return Tooltip(
-      message: hint ?? label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: muted
-                ? (dark ? Palette.darkSurface : Palette.surface)
-                : (dark
-                      ? Palette.gold.withValues(alpha: 0.16)
-                      : Palette.goldSoft),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: dark ? Palette.darkLine : Palette.line),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'PlexArabic',
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: color,
+    // The label itself says what the button does, so the meaning is on screen
+    // rather than hidden behind a tooltip a phone never shows.
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      child: Opacity(
+        opacity: onTap == null ? 0.45 : 1,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: muted
+                  ? (dark ? Palette.darkSurface : Palette.surface)
+                  : (dark
+                        ? Palette.gold.withValues(alpha: 0.16)
+                        : Palette.goldSoft),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: dark ? Palette.darkLine : Palette.line),
+            ),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'PlexArabic',
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
             ),
           ),
         ),
@@ -661,7 +732,20 @@ class _NoPlan extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
+        // A small, quiet button: the card is a single line, so the button that
+        // starts the plan should not shout louder than the card itself.
         FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 32),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
+            textStyle: const TextStyle(
+              fontFamily: 'PlexArabic',
+              fontWeight: FontWeight.w600,
+              fontSize: 12.5,
+            ),
+          ),
           onPressed: () async {
             final plan = await showPlanDialog(context);
             if (plan != null) {
