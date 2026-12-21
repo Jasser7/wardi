@@ -165,6 +165,7 @@ class StateChip extends StatelessWidget {
     required this.color,
     required this.soft,
     required this.onTap,
+    this.locked = false,
   });
 
   final String label;
@@ -173,15 +174,21 @@ class StateChip extends StatelessWidget {
   final Color soft;
   final VoidCallback? onTap;
 
+  /// The prayer's time has not come yet. The chip wears a small padlock and
+  /// still takes the tap, so tapping it can say why it is out of reach instead
+  /// of silently doing nothing.
+  final bool locked;
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Opacity(
-      opacity: onTap == null && !selected ? 0.3 : 1,
+      // A dead chip fades; a locked one stays legible and carries the padlock.
+      opacity: locked ? 1 : (onTap == null && !selected ? 0.3 : 1),
       child: Semantics(
         button: true,
         selected: selected,
-        label: label,
+        label: locked ? '$label — لسه ما جاش وقتها' : label,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(20),
@@ -191,6 +198,8 @@ class StateChip extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected
                   ? color
+                  : locked
+                  ? (dark ? Palette.darkBg : Palette.background)
                   : (dark ? Palette.darkSurface : Palette.surface),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
@@ -204,6 +213,14 @@ class StateChip extends StatelessWidget {
               children: [
                 if (selected) ...[
                   Icon(Icons.check, size: 12, color: Colors.white),
+                  const SizedBox(width: 3),
+                ],
+                if (locked) ...[
+                  Icon(
+                    Icons.lock_outline,
+                    size: 11,
+                    color: dark ? Palette.darkMuted : Palette.muted,
+                  ),
                   const SizedBox(width: 3),
                 ],
                 Text(
