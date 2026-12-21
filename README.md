@@ -67,3 +67,10 @@ MIT — see [LICENSE](LICENSE).
 وردي تطبيق عربي لمتابعة الصلوات الخمس والقضاء وورد الصلاة على النبي وخطة ختمة القرآن،
 مع صفحات طريقة استخدام في أول تشغيل وتحديات ٣٠ يوم للفجر والصلاة في الجامع.
 البيانات محفوظة على الجهاز فقط، ويمكن تصدير نسخة احتياطية واستيرادها من الإعدادات.
+
+## ملاحظة عن بناء الويب / Web build note
+
+جذر المستودع هو **ناتج** `flutter build web` اللي GitHub Pages بيخدمه، والمصدر في [`source/`](source/).
+أي تعديل يدوي في `index.html` أو `manifest.json` أو `og.jpg` في الجذر لازم يتعمل كمان في `source/web/`، وإلا أول rebuild هيمسحه.
+
+The repository root is the **build output** served by GitHub Pages; the source lives in [`source/`](source/). Any manual edit to `index.html`, `manifest.json` or `og.jpg` at the root must also be made in `source/web/`, or the next build will overwrite it.
