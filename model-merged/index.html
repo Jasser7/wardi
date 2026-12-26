@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محرك وِردي المدمج: Tilawa v6 + tawqit-letters</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#f7f2e7;color:#173d2c;padding:16px}
+  .card{max-width:560px;margin:0 auto;background:#fffdf7;border:1px solid #e3d5b8;border-radius:20px;padding:20px;box-shadow:0 4px 24px rgba(23,61,44,.08)}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:#6b7a6f;font-size:14px;margin:0 0 16px;line-height:1.7}
+  label{font-weight:700;font-size:14px}
+  select{width:100%;padding:14px;font-size:18px;border-radius:12px;border:1px solid #cdbd93;background:#fff;margin:8px 0 4px;font-family:inherit}
+  .ayah{font-size:26px;line-height:2;text-align:center;background:#eef5ee;border-radius:14px;padding:14px;margin:12px 0}
+  button{width:100%;padding:16px;font-size:18px;font-weight:800;border:0;border-radius:14px;background:#17603f;color:#fff;cursor:pointer;font-family:inherit;margin-top:10px}
+  button:disabled{opacity:.45}
+  button.stop{background:#b3261e}
+  button.alt{background:#fff;color:#17603f;border:2px solid #17603f;font-size:15px;padding:12px}
+  #status{margin-top:14px;font-size:15px;line-height:1.8;color:#41584a;white-space:pre-line}
+  #result{display:none;margin-top:14px;border-radius:14px;padding:16px;line-height:2;font-size:17px}
+  #result.ok{background:#e6f4ea;border:1px solid #34a853}
+  #result.unclear{background:#fef7e0;border:1px solid #f9ab00}
+  #result.diff{background:#fce8e6;border:1px solid #d93025}
+  .heard{font-size:22px;font-weight:700}
+  .note{font-size:13px;color:#6b7a6f;line-height:1.8;margin-top:16px}
+  progress{width:100%;height:10px;display:none;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>محرك وِردي المدمج: Tilawa v6 + tawqit-letters 🎙️</h1>
+  <p class="sub">صفحة محلية لمحرك وِردي المدمج: تسجيل واحد يروح للمودلين، Tilawa يكشف الحذف/الغلط وtawqit يكتب المسموع، والحكم النهائي باتفاقهما. اختلافهما = «غير واضح» بلا عقوبة، حمايةً من الإنذار الكاذب. صوتك ما بيطلعش بره الجهاز ولا بيتحفظ. <b>الاختبار ١:</b> اختار الناس ١ وقول «قُلْ بِرَبِّ النَّاسِ» حاذف «أَعُوذُ» قصدًا — الصح إن المودل يمسك الحذف. <b>الاختبار ٢:</b> اختار الكوثر ١ وقولها صح كاملة «إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ» — الصح إنها تطلع مطابقة.</p>
+
+  <label for="ayahSel">اختار آية قصيرة</label>
+  <select id="ayahSel"></select>
+  <div class="ayah" id="ayahText"></div>
+
+  <button id="loadBtn">١) نزّل tawqit-letters (36 ميجا، مرة واحدة)</button>
+  <progress id="prog" max="100" value="0"></progress>
+  <button id="recBtn" disabled>٣) اضغط وسجّل مرة واحدة للمودلين</button>
+  <button id="fileBtn" class="alt">أو ارفع ملف صوت جاهز</button>
+  <input type="file" id="fileIn" accept="audio/*" hidden>
+
+  <div id="status">لسه المودل ما نزلش.</div>
+  <div id="result"></div>
+
+  
+  <hr style="border:0;border-top:1px solid #e3d5b8;margin:22px 0">
+  <h2 style="font-size:19px;margin:0">٢) Tilawa v6 (41.7 ميجا، بيتابع كلمة كلمة)</h2>
+  <p class="sub">نزّله مرة، وبعدين زرار التسجيل اللي فوق بيبعت نفس الصوت للمودلين معًا.</p>
+  <button id="tLoadBtn">٢) نزّل Tilawa v6 على الموبايل</button>
+  <div id="fusionResult" style="display:none;margin-top:14px;border-radius:14px;padding:16px;line-height:2;font-size:17px;background:#fff8e1;border:2px solid #c9a227"></div>
+  <div id="tStatus" style="margin-top:14px;font-size:15px;line-height:1.8;color:#41584a;white-space:pre-line">لسه Tilawa ما نزلش.</div>
+  <div id="tResult" style="display:none;margin-top:14px;border-radius:14px;padding:16px;line-height:2;font-size:17px;background:#eef5ee;border:1px solid #17603f"></div>
+<p class="note">دي تجربة بس: مفيش خصم ولا حساب ولا حفظ صوت. لو قال «غير واضح» عيد التسجيل في مكان هادي وقرّب الموبايل. المودل: kkamranxyz/tawqit-letters بترخيص MIT، وTilawa v6 من yazinsai/tilawa بترخيص MIT.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script>
+const AYAT = [
+  {name:'اختبار الحذف: الناس ١ (احذف أعوذ قصدًا)', text:'قُلْ أَعُوذُ بِرَبِّ النَّاسِ', surah:114, ayah:1},
+  {name:'اختبار الصح: الكوثر ١ (قولها كاملة صح)', text:'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ', surah:108, ayah:1},
+  {name:'الفاتحة ١', text:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', surah:1, ayah:1},
+  {name:'الإخلاص ١', text:'قُلْ هُوَ اللَّهُ أَحَدٌ', surah:112, ayah:1},
+  {name:'الفلق ١', text:'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ', surah:113, ayah:1},
+];
+const TOKENS = ['','ء','ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي',' '];
+const MODEL_URL = 'https://huggingface.co/kkamranxyz/tawqit-letters/resolve/main/model.int8.onnx';
+const $ = id => document.getElementById(id);
+const sel = $('ayahSel');
+AYAT.forEach((a,i)=>{const o=document.createElement('option');o.value=i;o.textContent=a.name;sel.appendChild(o);});
+function showAyah(){$('ayahText').textContent = AYAT[sel.value].text;}
+sel.onchange = showAyah; showAyah();
+
+let session = null;
+function setStatus(t){$('status').textContent = t;}
+
+async function loadModel(){
+  $('loadBtn').disabled = true;
+  const prog = $('prog'); prog.style.display='block';
+  try{
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+    ort.env.wasm.numThreads = 1;
+    setStatus('بننزّل المودل… خليك على واي فاي لو تقدر.');
+    const resp = await fetch(MODEL_URL);
+    if(!resp.ok) throw new Error('download ' + resp.status);
+    const total = +resp.headers.get('content-length') || 36081762;
+    const reader = resp.body.getReader();
+    const chunks = []; let got = 0;
+    while(true){
+      const {done, value} = await reader.read();
+      if(done) break;
+      chunks.push(value); got += value.length;
+      prog.value = Math.round(got/total*100);
+      setStatus('بننزّل المودل… ' + Math.round(got/1048576) + ' / ' + Math.round(total/1048576) + ' ميجا');
+    }
+    const buf = new Uint8Array(got); let off = 0;
+    for(const c of chunks){ buf.set(c, off); off += c.length; }
+    setStatus('بنجهّز المودل…');
+    session = await ort.InferenceSession.create(buf, {executionProviders:['wasm']});
+    prog.style.display='none';
+    $('loadBtn').textContent = 'المودل جاهز ✓';
+    $('recBtn').disabled = false;
+    setStatus('تمام، المودل جاهز على موبايلك. اضغط زرار التسجيل واقرأ الآية.');
+  }catch(e){
+    prog.style.display='none';
+    $('loadBtn').disabled = false;
+    setStatus('حصلت مشكلة في تنزيل المودل: ' + e.message + '\nجرّب تاني على نت ثابت.');
+  }
+}
+$('loadBtn').onclick = loadModel;
+
+// ---- Kaldi-style fbank (80 mel, 25ms/10ms, povey, preemph 0.97) ----
+function fbank(x){
+  const sr=16000, frameLen=400, shift=160, fft=512, nbins=80;
+  const n = Math.floor((x.length + shift/2)/shift);
+  const win = new Float64Array(frameLen);
+  for(let i=0;i<frameLen;i++) win[i] = Math.pow(0.5-0.5*Math.cos(2*Math.PI*i/(frameLen-1)), 0.85);
+  // mel filterbank
+  const mel = f => 1127*Math.log(1+f/700);
+  const invMel = m => 700*(Math.exp(m/1127)-1);
+  const pts = [];
+  const ml = mel(20), mh = mel(sr/2-400);
+  for(let i=0;i<nbins+2;i++) pts.push(invMel(ml + (mh-ml)*i/(nbins+1)));
+  const fb = [];
+  for(let m=0;m<nbins;m++){
+    const row = new Float64Array(fft/2+1);
+    for(let k=0;k<=fft/2;k++){
+      const f = k*sr/fft, l=pts[m], c=pts[m+1], r=pts[m+2];
+      if(f>l && f<=c) row[k]=(f-l)/(c-l);
+      else if(f>c && f<r) row[k]=(r-f)/(r-c);
+    }
+    fb.push(row);
+  }
+  // FFT (iterative radix-2)
+  function fftPow(frame){
+    const re=new Float64Array(fft), im=new Float64Array(fft);
+    for(let i=0;i<frameLen;i++) re[i]=frame[i];
+    for(let i=1,j=0;i<fft;i++){
+      let bit=fft>>1;
+      for(; j&bit; bit>>=1) j^=bit;
+      j^=bit;
+      if(i<j){ [re[i],re[j]]=[re[j],re[i]]; [im[i],im[j]]=[im[j],im[i]]; }
+    }
+    for(let len=2;len<=fft;len<<=1){
+      const ang=-2*Math.PI/len, wr=Math.cos(ang), wi=Math.sin(ang);
+      for(let i=0;i<fft;i+=len){
+        let cwr=1, cwi=0;
+        for(let k=0;k<len/2;k++){
+          const ur=re[i+k], ui=im[i+k];
+          const vr=re[i+k+len/2]*cwr - im[i+k+len/2]*cwi;
+          const vi=re[i+k+len/2]*cwi + im[i+k+len/2]*cwr;
+          re[i+k]=ur+vr; im[i+k]=ui+vi;
+          re[i+k+len/2]=ur-vr; im[i+k+len/2]=ui-vi;
+          const nwr=cwr*wr-cwi*wi; cwi=cwr*wi+cwi*wr; cwr=nwr;
+        }
+      }
+    }
+    const p=new Float64Array(fft/2+1);
+    for(let k=0;k<=fft/2;k++) p[k]=re[k]*re[k]+im[k]*im[k];
+    return p;
+  }
+  const out = new Float32Array(n*nbins);
+  const frame = new Float64Array(frameLen);
+  for(let i=0;i<n;i++){
+    const start = i*shift - frameLen/2 + shift/2;
+    let mean=0;
+    for(let j=0;j<frameLen;j++){
+      let idx=start+j;
+      if(idx<0) idx=-idx;
+      if(idx>=x.length) idx=2*x.length-2-idx;
+      idx=Math.max(0,Math.min(x.length-1,idx));
+      frame[j]=x[idx]; mean+=frame[j];
+    }
+    mean/=frameLen;
+    for(let j=0;j<frameLen;j++) frame[j]-=mean;
+    for(let j=frameLen-1;j>=1;j--) frame[j]-=0.97*frame[j-1];
+    frame[0]-=0.97*frame[0];
+    for(let j=0;j<frameLen;j++) frame[j]*=win[j];
+    const spec=fftPow(frame);
+    for(let m=0;m<nbins;m++){
+      let s=0; const row=fb[m];
+      for(let k=0;k<=fft/2;k++) if(row[k]) s+=spec[k]*row[k];
+      out[i*nbins+m]=Math.log(Math.max(s,1e-10));
+    }
+  }
+  return {data:out, frames:n};
+}
+
+function normalize(s){
+  return s.replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+          .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+          .replace(/\s+/g,' ').trim();
+}
+
+async function check(samples){
+  // energy gate: silence/noise -> unclear, never a judgment
+  let peak=0, sum=0;
+  for(const v of samples){ peak=Math.max(peak,Math.abs(v)); sum+=v*v; }
+  const rms=Math.sqrt(sum/samples.length);
+  const res=$('result'); res.style.display='block';
+  if(samples.length < 8000 || peak < 0.02 || rms < 0.004){
+    res.className='unclear';
+    res.innerHTML='🟡 <b>غير واضح</b> — ما سمعناش صوت كفاية. قرّب الموبايل وعيد التسجيل.';
+    setStatus('مفيش خصم ولا حاجة، دي تجربة بس.');
+    return {unclear:true,heard:'',got:'',target:normalize(AYAT[sel.value].text)};
+  }
+  setStatus('بنفحص على موبايلك…');
+  const t0=performance.now();
+  const fb=fbank(samples);
+  const feeds={
+    x:new ort.Tensor('float32', fb.data, [1, fb.frames, 80]),
+    x_lens:new ort.Tensor('int64', BigInt64Array.from([BigInt(fb.frames)]), [1])
+  };
+  const out=await session.run(feeds);
+  const lp=out.log_probs.data, dims=out.log_probs.dims;
+  const T=dims[1], V=dims[2];
+  let heard='', prev=-1;
+  for(let t=0;t<T;t++){
+    let best=0, bv=-1e30;
+    for(let v=0;v<V;v++){ const val=lp[t*V+v]; if(val>bv){bv=val;best=v;} }
+    if(best!==prev && best!==0) heard+=TOKENS[best];
+    prev=best;
+  }
+  heard=heard.replace(/\s+/g,' ').trim();
+  const secs=((performance.now()-t0)/1000).toFixed(1);
+  const target=normalize(AYAT[sel.value].text);
+  const got=normalize(heard);
+  if(!got || got.length<2){
+    res.className='unclear';
+    res.innerHTML='🟡 <b>غير واضح</b> — المودل ما قدرش يميّز كلام. عيد في مكان هادي.';
+  } else if(got===target){
+    res.className='ok';
+    res.innerHTML='🟢 <b>مطابق تمامًا، أحسنت!</b><br>المودل سمع: <span class="heard">'+heard+'</span>';
+  } else {
+    res.className='diff';
+    const tw=target.split(' '), gw=got.split(' ');
+    const missing=tw.filter(w=>!gw.includes(w));
+    res.innerHTML='🔵 المودل سمع: <span class="heard">'+heard+'</span><br>والآية: '+target+(missing.length?'<br>❌ كلمات ناقصة/مختلفة: <b>'+missing.join('، ')+'</b>':'')+'<br>لو حذفت قصدًا وظهرت الكلمة الناقصة هنا يبقى المودل مسك الحذف ✅. لو قراءتك كانت صح، يبقى دي غلطة المودل.';
+  }
+  setStatus('الفحص خد '+secs+' ثانية على جهازك، والصوت ما طلعش بره الموبايل.');
+  return {unclear:!got||got.length<2,heard,got,target,missing:target.split(' ').filter(w=>!got.split(' ').includes(w))};
+}
+
+// ---- recording ----
+let mediaRecorder=null, chunks=[], recording=false;
+$('recBtn').onclick = async () => {
+  if(!recording){
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      chunks=[]; mediaRecorder=new MediaRecorder(stream);
+      mediaRecorder.ondataavailable=e=>chunks.push(e.data);
+      mediaRecorder.onstop=async()=>{
+        stream.getTracks().forEach(t=>t.stop());
+        const blob=new Blob(chunks,{type:mediaRecorder.mimeType});
+        await decodeAndCheck(await blob.arrayBuffer());
+      };
+      mediaRecorder.start(); recording=true;
+      $('recBtn').textContent='⏹️ خلصت؟ اضغط عشان نفحص';
+      $('recBtn').classList.add('stop');
+      setStatus('بيسجّل… اقرأ الآية على مهلك.');
+    }catch(e){
+      setStatus('المتصفح ما ادناش إذن المايك. اسمح بالمايك من إعدادات المتصفح، أو ارفع ملف صوت.');
+    }
+  } else {
+    recording=false;
+    $('recBtn').textContent='٣) اضغط وسجّل مرة واحدة للمودلين';
+    $('recBtn').classList.remove('stop');
+    mediaRecorder.stop();
+  }
+};
+
+async function decodeAndCheck(arrayBuf){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+    const audio=await ctx.decodeAudioData(arrayBuf);
+    let samples;
+    if(audio.sampleRate===16000){
+      samples=audio.getChannelData(0);
+    } else {
+      const off=new OfflineAudioContext(1, Math.ceil(audio.duration*16000), 16000);
+      const src=off.createBufferSource(); src.buffer=audio; src.connect(off.destination); src.start();
+      samples=(await off.startRendering()).getChannelData(0);
+    }
+    if(!session){ setStatus('نزّل tawqit الأول من الزرار اللي فوق.'); return; }
+    if(window.__mergedRun){ await window.__mergedRun(samples); } else { await check(samples); }
+  }catch(e){
+    setStatus('ما قدرناش نقرأ الصوت ده: '+e.message);
+  }
+}
+$('fileBtn').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=async e=>{
+  if(e.target.files[0]) await decodeAndCheck(await e.target.files[0].arrayBuffer());
+};
+window.__wirdiTry={check, loadModel, get session(){return session;}}; window.__AYAT=AYAT; window.__sel=sel;
+</script>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+let tilawa=null;
+function tStatus(t){$('tStatus').textContent=t;}
+$('tLoadBtn').onclick=async()=>{
+  $('tLoadBtn').disabled=true; tStatus('بننزّل Tilawa v6… خليك على واي فاي.');
+  try{
+    const {createTilawa}=await import('https://esm.sh/@tilawa/core@3.0.0/web?deps=onnxruntime-web@1.30.0');
+    tilawa=await createTilawa({telemetry:false,onProgress:p=>tStatus('بننزّل Tilawa v6… '+Math.round((p.fraction||0)*100)+'%')});
+    $('tLoadBtn').textContent='Tilawa v6 جاهز ✓';
+    tStatus('تمام، Tilawa جاهز. سجّل من الزرار اللي فوق، نفس الصوت هيروح للمودلين.');
+  }catch(e){ $('tLoadBtn').disabled=false; tStatus('مشكلة في تنزيل Tilawa: '+e.message+'\nجرّب تاني على نت ثابت.'); }
+};
+async function runTilawa(samples){
+  const a=window.__AYAT[window.__sel.value]; const events=[];
+  const session=tilawa.startMemorization({surah:a.surah,fromAyah:a.ayah,toAyah:a.ayah},{confirm:{after:'next-word'}});
+  session.subscribe(e=>{events.push(e);});
+  if(typeof session.pushAudio!=='function') throw new Error('pushAudio غير متاح في نسخة الويب دي');
+  for(let i=0;i<samples.length;i+=4800) await session.pushAudio(samples.subarray(i,i+4800),16000);
+  if(session.end) await session.end();
+  const mistakes=session.mistakes?await session.mistakes():[];
+  const confirmed=events.filter(e=>e.type==='checker'&&e.state==='confirmed');
+  return {mistakes,confirmed,error:(mistakes&&mistakes.length>0)||confirmed.length>0};
+}
+function decideFusion(tw,ti){
+  // بوابة أعلى أكيورسي: غلط مؤكد باتفاق المودلين فقط؛ أي اختلاف = غير واضح بلا عقوبة
+  if(!ti) return {verdict:'unclear',reason:'Tilawa لسه ما نزلش، مفيش حكم مدمج'};
+  if(tw.unclear) return {verdict:'unclear',reason:'tawqit ما سمعش بوضوح'};
+  const twError=tw.got!==tw.target;
+  if(twError&&ti.error) return {verdict:'error',reason:'المودلان اتفقا على غلط/حذف'};
+  if(!twError&&!ti.error) return {verdict:'clean',reason:'المودلان اتفقا إن القراءة مطابقة'};
+  return {verdict:'unclear',reason:'المودلان اختلفا، فمفيش عقوبة'};
+}
+window.__decideFusion=decideFusion;
+window.__mergedRun=async(samples)=>{
+  const tw=await window.__wirdiTry.check(samples);
+  let ti=null, tiErr='';
+  if(tilawa){ try{ ti=await runTilawa(samples); }catch(e){ tiErr=e.message; } }
+  const f=decideFusion(tw,ti);
+  const r=$('fusionResult'); r.style.display='block';
+  const icon=f.verdict==='clean'?'🟢':f.verdict==='error'?'❌':'🟡';
+  const label=f.verdict==='clean'?'مطابق — المودلان متفقان':f.verdict==='error'?'غلط/حذف مؤكد — المودلان متفقان':'غير واضح — بلا عقوبة';
+  r.innerHTML=icon+' <b>حكم وِردي المدمج: '+label+'</b><br>'+f.reason+(tiErr?'<br>Tilawa: '+tiErr:'')+'<br>tawqit سمع: <b>'+(tw.heard||'—')+'</b>'+(tw.missing&&tw.missing.length?'<br>ناقص/مختلف عند tawqit: <b>'+tw.missing.join('، ')+'</b>':'')+'<br>Tilawa: '+(ti?(ti.error?'مسك غلط/حذف':'ما مسكش غلط'):'مش جاهز');
+  tStatus('خلص الفحص المدمج على جهازك، والصوت ما طلعش بره.');
+  return f;
+};
+</script>
+</body>
+</html>
